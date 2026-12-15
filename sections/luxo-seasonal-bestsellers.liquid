@@ -1,0 +1,124 @@
+{%- liquid
+  assign heading = 'luxo.seasonal.best_sellers' | t
+  assign limit = section.settings.products_to_show
+  assign preview_arm = nil
+  assign experiment_arm = nil
+  if theme.role == 'unpublished' or theme.role == 'development'
+    unless section.settings.preview_arm == 'off'
+      assign preview_arm = section.settings.preview_arm
+    endunless
+  endif
+  assign primary_collection = nil
+  for block in section.blocks
+    if block.settings.collection.default_sort_by == 'best-selling' and block.settings.collection.products_count > 0
+      assign primary_collection = block.settings.collection
+      break
+    endif
+  endfor
+-%}
+{%- capture recommendations -%}
+  {%- if primary_collection and customer and customer.orders_count > 0 -%}
+    {%- if preview_arm == 'a' or section.settings.enable_mobile_experiment -%}
+      {%- render 'luxo-purchased-product-cards', shopper: customer, featured_collection: primary_collection, products_to_show: limit -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endcapture -%}
+{%- liquid
+  assign recommendations = recommendations | strip
+  assign show_personalized = false
+  if recommendations != blank
+    if preview_arm == 'a'
+      assign show_personalized = true
+    elsif theme.role == 'main' and section.settings.enable_mobile_experiment and request.design_mode == false
+      assign bucket = customer.id | append: ':home_recommendations_v1' | md5 | slice: 0, 1
+      if '01234567' contains bucket
+        assign experiment_arm = 'a'
+        assign show_personalized = true
+      else
+        assign experiment_arm = 'b'
+      endif
+    endif
+  endif
+-%}
+{%- if primary_collection -%}
+  <section class="luxo-seasonal luxo-seasonal--bestsellers" aria-labelledby="SeasonalBestsellers-{{ section.id }}" {% if preview_arm %}data-luxo-qa="{{ preview_arm }}"{% endif %}>
+    <div class="luxo-seasonal__container">
+      <h2 class="luxo-seasonal__heading" id="SeasonalBestsellers-{{ section.id }}">{{ section.settings.heading | default: heading | escape }}</h2>
+      <luxo-seasonal-tabs{% if experiment_arm %} data-seasonal-experiment="{{ experiment_arm }}"{% endif %}>
+        <div class="luxo-seasonal-tabs__nav" data-tablist aria-label="{{ heading | escape }}">
+          {%- if show_personalized -%}
+            <a href="#SeasonalPanel-{{ section.id }}-personal" id="SeasonalTab-{{ section.id }}-personal" data-personal>{{ 'luxo.seasonal.for_you' | t }}</a>
+          {%- endif -%}
+          {%- for block in section.blocks -%}
+            {%- assign collection = block.settings.collection -%}
+            {%- if collection.default_sort_by != 'best-selling' or collection.products_count == 0 -%}{%- continue -%}{%- endif -%}
+            {%- liquid
+              assign label_key = 'luxo.seasonal.' | append: block.settings.label
+              assign label = label_key | t
+            -%}
+            <a href="#SeasonalPanel-{{ section.id }}-{{ block.id }}" id="SeasonalTab-{{ section.id }}-{{ block.id }}" {{ block.shopify_attributes }}>
+              {{ block.settings.custom_label | default: label | escape }}
+            </a>
+          {%- endfor -%}
+        </div>
+        {%- if show_personalized -%}
+          <div id="SeasonalPanel-{{ section.id }}-personal" data-tabpanel data-personal>
+            <p class="luxo-seasonal-tabs__note">{{ 'luxo.home.personalized' | t }}</p>
+            <ul class="luxo-seasonal-products" role="list">{{ recommendations }}</ul>
+          </div>
+        {%- endif -%}
+        {%- for block in section.blocks -%}
+          {%- assign collection = block.settings.collection -%}
+          {%- if collection.default_sort_by != 'best-selling' or collection.products_count == 0 -%}
+            {%- if request.design_mode and collection != blank -%}
+              <p class="luxo-editor-note">{{ collection.title | escape }} · {{ 'luxo.seasonal.sort_required' | t }}</p>
+            {%- endif -%}
+            {%- continue -%}
+          {%- endif -%}
+          <div id="SeasonalPanel-{{ section.id }}-{{ block.id }}" data-tabpanel>
+            <ul class="luxo-seasonal-products" role="list">
+              {%- for product in collection.products limit: limit -%}
+                <li>{% render 'luxo-product-card', product: product, compact: true, card_context: block.id %}</li>
+              {%- endfor -%}
+            </ul>
+            <div class="luxo-seasonal-tabs__more">
+              <a class="luxo-seasonal__button" href="{{ collection.url }}">{{ 'luxo.home.view_all' | t }}</a>
+            </div>
+          </div>
+        {%- endfor -%}
+      </luxo-seasonal-tabs>
+    </div>
+  </section>
+{%- elsif request.design_mode -%}
+  <p class="luxo-editor-note">{{ 'luxo.seasonal.sort_required' | t }}</p>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Luxo — Más vendidos",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Título alternativo" },
+    { "type": "range", "id": "products_to_show", "min": 2, "max": 10, "step": 1, "default": 6, "label": "Productos por pestaña" },
+    { "type": "checkbox", "id": "enable_mobile_experiment", "label": "Activar experimento móvil", "default": false },
+    { "type": "select", "id": "preview_arm", "label": "Variante de prueba en borrador", "default": "off", "options": [
+      { "value": "off", "label": "Sin forzar" },
+      { "value": "a", "label": "A · Compras anteriores" },
+      { "value": "b", "label": "B · Más vendidos" }
+    ] }
+  ],
+  "blocks": [
+    { "type": "tab", "name": "Categoría", "settings": [
+      { "type": "collection", "id": "collection", "label": "Colección", "info": "Debe tener el orden predeterminado Más vendidos." },
+      { "type": "select", "id": "label", "label": "Nombre bilingüe", "default": "shapewear", "options": [
+        { "value": "shapewear", "label": "Fajas" },
+        { "value": "high", "label": "Compresión alta" },
+        { "value": "bras", "label": "Brasieres" }
+      ] },
+      { "type": "text", "id": "custom_label", "label": "Texto alternativo" }
+    ] }
+  ],
+  "max_blocks": 6,
+  "presets": [{ "name": "Luxo — Más vendidos" }]
+}
+{% endschema %}
+

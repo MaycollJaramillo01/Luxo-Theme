@@ -1935,3 +1935,34 @@ table { max-width: 100%; }
   .luxo-bundle__pricing { flex-wrap: wrap; }
   .luxo-bundle__save { margin-left: 0; }
 }
+
+.luxo-card--color-selected .luxo-card__image--secondary { display: none; }
+
+.luxo-categories__heading {
+  padding: 24px var(--luxo-gutter, 20px) 16px;
+}
+
+@media (max-width: 749px) {
+  .luxo-categories--home .luxo-category {
+    min-width: 58vw;
+    min-height: 245px;
+  }
+
+  .luxo-categories--home .luxo-category__label {
+    inset-inline: 14px;
+    bottom: 16px;
+  }
+
+  .luxo-card__colors .card-color-options__item,
+  .luxo-card__colors .card-color-options__more {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.luxo-card__color-status:not(:empty) {
+  display: block;
+  color: var(--luxo-ink-soft);
+  margin-top: 4px;
+  font-size: 1.2rem;
+}

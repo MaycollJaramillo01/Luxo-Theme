@@ -26,8 +26,21 @@
         "reassurance_2": "CAMBIOS ACOMPAÑADOS",
         "reassurance_3": "PAGO PROTEGIDO",
         "show_payment_icons": true,
-        "show_localization": true
-      }
+        "show_localization": true,
+        "show_luxo_links": true
+      },
+      "blocks": {
+        "location": {
+          "type": "contact",
+          "settings": {
+            "heading": "Luxo Boutique",
+            "address": "3030 Chimney Rock Rd, Suite 100, Houston, TX 77056"
+          }
+        }
+      },
+      "block_order": [
+        "location"
+      ]
     }
   },
   "order": [

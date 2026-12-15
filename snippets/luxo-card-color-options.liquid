@@ -16,11 +16,12 @@
 -%}
 
 {%- if color_option != blank and color_option.values.size > 1 -%}
-  <div class="card-color-options" role="list" aria-label="Colores disponibles para {{ product.title | escape }}">
+  <div class="card-color-options" role="group" aria-label="{{ 'luxo.card.colors' | t }}">
     {%- for option_value in color_option.values limit: 5 -%}
       {%- liquid
-        assign option_value_text = option_value | append: ''
-        assign color_variant = blank
+        assign option_value_text = option_value.name | default: option_value
+        assign color_variant = nil
+        assign color_image = nil
 
         for candidate_variant in product.variants
           assign candidate_value = candidate_variant.option1
@@ -34,14 +35,20 @@
             if color_variant == blank or candidate_variant.available
               assign color_variant = candidate_variant
             endif
-            if candidate_variant.available
-              break
+            assign candidate_image = candidate_variant.featured_image | default: candidate_variant.image
+            if candidate_image != blank
+              if color_image == blank or candidate_variant.available
+                assign color_image = candidate_image
+              endif
+              if candidate_variant.available
+                break
+              endif
             endif
           endif
         endfor
 
-        assign preview_media = color_variant.featured_media.preview_image | default: color_variant.image
-        assign swatch_background = blank
+        assign preview_media = color_image
+        assign swatch_background = nil
         if option_value.swatch.image
           assign swatch_image_url = option_value.swatch.image | image_url: width: 80
           assign swatch_background = 'url(' | append: swatch_image_url | append: ')'
@@ -75,15 +82,19 @@
         endif
       -%}
       <a
-        class="card-color-options__item{% if option_value.selected %} is-selected{% endif %}{% unless option_value.available %} is-unavailable{% endunless %}"
+        class="card-color-options__item{% if option_value.selected %} is-selected{% endif %}{% unless color_variant.available %} is-unavailable{% endunless %}"
         href="{{ variant_url }}"
-        role="listitem"
-        aria-label="Ver {{ product.title | escape }} en color {{ option_value_text | escape }}"
+        {% if preview_on_card and color_variant != blank %}
+          data-luxo-color="{{ option_value_text | escape }}"
+          data-luxo-color-no-image="{{ 'luxo.card.no_image' | t: color: option_value_text | escape }}"
+          {% if preview_media %}data-luxo-image="{{ preview_media | image_url: width: 900 }}"{% endif %}
+        {% endif %}
+        aria-label="{{ option_value_text | escape }}"
         title="{{ option_value_text | escape }}"
       >
-        {%- if swatch_background != blank -%}
+        {%- if swatch_background -%}
           <span class="card-color-options__swatch" style="--card-swatch: {{ swatch_background }};"></span>
-        {%- elsif preview_media != blank -%}
+        {%- elsif preview_media -%}
           {{ preview_media | image_url: width: 80 | image_tag:
             class: 'card-color-options__image',
             width: 32,
@@ -97,7 +108,7 @@
       </a>
     {%- endfor -%}
     {%- if color_option.values.size > 5 -%}
-      <a class="card-color-options__more" href="{{ product.url }}" role="listitem" aria-label="Ver todos los colores">
+      <a class="card-color-options__more" href="{{ product.url }}" aria-label="{{ 'luxo.card.all_colors' | t }}">
         +{{ color_option.values.size | minus: 5 }}
       </a>
     {%- endif -%}

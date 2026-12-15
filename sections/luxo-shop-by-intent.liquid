@@ -1,11 +1,13 @@
-<section class="luxo-categories" id="LuxoCategories-{{ section.id }}" aria-label="{{ section.settings.heading | escape }}">
-  {%- if section.settings.heading != blank -%}<h2 class="visually-hidden">{{ section.settings.heading }}</h2>{%- endif -%}
+{%- assign categories_heading = section.settings.heading -%}
+{%- if section.settings.home_locale_copy -%}{%- assign categories_heading = 'luxo.home.categories' | t -%}{%- endif -%}
+<section class="luxo-categories{% if section.settings.home_locale_copy %} luxo-categories--home{% endif %}" id="LuxoCategories-{{ section.id }}" aria-label="{{ categories_heading | escape }}">
+  {%- if categories_heading != blank -%}<h2 class="{% if section.settings.home_locale_copy %}luxo-categories__heading luxo-section__title{% else %}visually-hidden{% endif %}">{{ categories_heading | escape }}</h2>{%- endif -%}
   <div class="luxo-categories__wrap">
     {%- if section.blocks.size > 1 -%}
-      <button type="button" class="luxo-categories__nav luxo-categories__nav--prev" aria-label="Categoría anterior">
+      <button type="button" class="luxo-categories__nav luxo-categories__nav--prev" aria-label="{{ 'luxo.home.previous' | t }}">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
-      <button type="button" class="luxo-categories__nav luxo-categories__nav--next" aria-label="Categoría siguiente">
+      <button type="button" class="luxo-categories__nav luxo-categories__nav--next" aria-label="{{ 'luxo.home.next' | t }}">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
       </button>
     {%- endif -%}
@@ -22,6 +24,16 @@
         endif
         assign intent_link = block.settings.link | default: intent_collection.url | default: routes.all_products_collection_url
         assign intent_title = block.settings.title | default: intent_collection.title
+        if section.settings.home_locale_copy
+          case intent_collection.handle
+            when 'fajas-de-mediana-compresion'
+              assign intent_title = 'luxo.home.daily' | t
+            when 'fajas-de-maxima-compresion'
+              assign intent_title = 'luxo.home.high' | t
+            when 'fajas-postquirurgicas-colombianas'
+              assign intent_title = 'luxo.home.postpartum' | t
+          endcase
+        endif
       -%}
       <a
         class="luxo-category"
@@ -75,6 +87,7 @@
 {
   "name": "Luxo — Categorías",
   "settings": [
+    { "type": "checkbox", "id": "home_locale_copy", "label": "Usar textos bilingües de portada", "default": false },
     { "type": "text", "id": "heading", "label": "Nombre accesible", "default": "Comprar por categoría" }
   ],
   "blocks": [

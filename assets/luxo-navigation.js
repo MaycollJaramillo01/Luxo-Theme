@@ -34,7 +34,7 @@
     const syncMenuState = () => {
       const isOpen = menu.open;
       toggle.setAttribute('aria-expanded', String(isOpen));
-      toggle.setAttribute('aria-label', isOpen ? 'Cerrar menú' : 'Abrir menú');
+      toggle.setAttribute('aria-label', isOpen ? toggle.dataset.closeLabel : toggle.dataset.openLabel);
       document.body.classList.toggle('luxo-menu-open', isOpen);
     };
 

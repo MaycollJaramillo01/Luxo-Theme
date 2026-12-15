@@ -11,7 +11,7 @@
       {%- form 'customer', id: 'LuxoFooterNewsletter', class: 'luxo-footer__newsletter-form' -%}
         <input type="hidden" name="contact[tags]" value="newsletter">
         <div class="luxo-footer__field">
-          <label class="luxo-footer__label" for="LuxoFooterEmail-{{ section.id }}">Correo electrónico</label>
+          <label class="luxo-footer__label" for="LuxoFooterEmail-{{ section.id }}">{{ 'luxo.footer.email' | t }}</label>
           <div class="luxo-footer__form">
             <input
               id="LuxoFooterEmail-{{ section.id }}"
@@ -24,14 +24,14 @@
               {% if form.errors %}aria-invalid="true" aria-describedby="LuxoFooterMessage-{{ section.id }}"{% endif %}
               required
             >
-            <button type="submit" name="commit">Unirme <span aria-hidden="true">→</span></button>
+            <button type="submit" name="commit">{{ 'luxo.footer.subscribe' | t }} <span aria-hidden="true">→</span></button>
           </div>
           {%- if section.settings.newsletter_note != blank -%}
             <p class="luxo-footer__note">{{ section.settings.newsletter_note | escape }}</p>
           {%- endif -%}
         </div>
-        {%- if form.errors -%}<p id="LuxoFooterMessage-{{ section.id }}" class="luxo-form-message" role="alert">Escribe un correo válido para continuar.</p>{%- endif -%}
-        {%- if form.posted_successfully? -%}<p id="LuxoFooterMessage-{{ section.id }}" class="luxo-form-message luxo-form-message--success" role="status">Tu registro quedó confirmado.</p>{%- endif -%}
+        {%- if form.errors -%}<p id="LuxoFooterMessage-{{ section.id }}" class="luxo-form-message" role="alert">{{ 'luxo.footer.email_error' | t }}</p>{%- endif -%}
+        {%- if form.posted_successfully? -%}<p id="LuxoFooterMessage-{{ section.id }}" class="luxo-form-message luxo-form-message--success" role="status">{{ 'luxo.footer.email_success' | t }}</p>{%- endif -%}
       {%- endform -%}
     </div>
   {%- endif -%}
@@ -41,12 +41,34 @@
       <a class="luxo-footer__logo" href="{{ routes.root_url }}">
         <img src="{{ 'luxo-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" width="300" height="58" loading="lazy">
       </a>
-      {%- if section.settings.brand_copy != blank -%}<p>{{ section.settings.brand_copy | escape }}</p>{%- endif -%}
+      {%- if section.settings.show_luxo_links -%}<p>{{ 'luxo.footer.brand' | t }}</p>{%- elsif section.settings.brand_copy != blank -%}<p>{{ section.settings.brand_copy | escape }}</p>{%- endif -%}
 
       {%- if section.settings.show_social -%}
         {% render 'social-icons', class: 'luxo-footer__social' %}
       {%- endif -%}
     </div>
+
+    {%- if section.settings.show_luxo_links -%}
+      <nav class="luxo-footer__menu" aria-labelledby="LuxoFooterShop-{{ section.id }}">
+        <h3 id="LuxoFooterShop-{{ section.id }}">{{ 'luxo.footer.shop' | t }}</h3>
+        <ul>
+          <li><a href="{{ routes.all_products_collection_url }}">{{ 'luxo.footer.all' | t }}</a></li>
+          {%- if collections['todas-las-fajas'] != blank -%}
+            <li><a href="{{ collections['todas-las-fajas'].url }}">{{ 'luxo.footer.shapewear' | t }}</a></li>
+          {%- endif -%}
+          {%- if collections['vestidos'] != blank -%}
+            <li><a href="{{ collections['vestidos'].url }}">{{ 'luxo.footer.dresses' | t }}</a></li>
+          {%- endif -%}
+        </ul>
+      </nav>
+      <nav class="luxo-footer__menu" aria-labelledby="LuxoFooterHelp-{{ section.id }}">
+        <h3 id="LuxoFooterHelp-{{ section.id }}">{{ 'luxo.footer.help' | t }}</h3>
+        <ul>
+          <li><a href="/apps/trackorder">{{ 'luxo.footer.track' | t }}</a></li>
+          <li><a href="{{ shop.contact_information.url | default: '/policies/contact-information' }}">{{ 'luxo.footer.contact' | t }}</a></li>
+        </ul>
+      </nav>
+    {%- endif -%}
 
     {%- for block in section.blocks -%}
       {%- case block.type -%}
@@ -124,7 +146,7 @@
       {%- endif -%}
 
       {%- if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 -%}
-        <div class="luxo-footer__payments" role="list" aria-label="Métodos de pago aceptados">
+        <div class="luxo-footer__payments" role="list" aria-label="{{ 'luxo.footer.payments' | t }}">
           {%- for type in shop.enabled_payment_types -%}
             {{ type | payment_type_svg_tag: class: 'luxo-footer__payment-icon' }}
           {%- endfor -%}
@@ -134,10 +156,10 @@
 
     <div class="luxo-footer__legal">
       <span class="luxo-footer__copy">
-        &copy; {{ 'now' | date: '%Y' }}, {{ shop.name | link_to: routes.root_url }} {{ powered_by_link }}
+        &copy; {{ 'now' | date: '%Y' }}, {{ shop.name | link_to: routes.root_url }}
       </span>
       {%- for policy in shop.policies -%}
-        {%- if policy != blank -%}<a href="{{ policy.url }}">{{ policy.title | escape }}</a>{%- endif -%}
+        {%- if policy.url != blank -%}<a href="{{ policy.url }}">{{ policy.title | escape }}</a>{%- endif -%}
       {%- endfor -%}
     </div>
   </div>
@@ -385,6 +407,7 @@
 {
   "name": "Luxo footer",
   "settings": [
+    { "type": "checkbox", "id": "show_luxo_links", "label": "Mostrar enlaces de compra y ayuda de Luxo", "default": false },
     { "type": "header", "content": "Newsletter" },
     { "type": "checkbox", "id": "show_newsletter", "label": "Mostrar newsletter", "default": true },
     { "type": "text", "id": "newsletter_kicker", "label": "Antetítulo", "default": "ACCESO LUXO" },

@@ -1,0 +1,49 @@
+{%- liquid
+    assign purchased = '|'
+    assign product_types = '|'
+    assign count = 0
+  -%}
+  {%- capture purchased_cards -%}
+    {%- for order in shopper.orders limit: 10 -%}
+      {%- if order.cancelled or order.financial_status != 'paid' -%}{%- continue -%}{%- endif -%}
+      {%- for item in order.line_items -%}
+        {%- liquid
+          assign prior = item.product
+          if prior == blank
+            continue
+          endif
+          assign product_token = prior.id | prepend: '|' | append: '|'
+          if purchased contains product_token
+            continue
+          endif
+          assign purchased = purchased | append: prior.id | append: '|'
+          unless prior.type == blank
+            assign product_types = product_types | append: prior.type | append: '|'
+          endunless
+        -%}
+        {%- if prior.available and prior.published_at != blank and count < products_to_show -%}
+          <li>{% render 'luxo-product-card', product: prior, card_context: 'seasonal-personalized', compact: true %}</li>
+          {%- assign count = count | plus: 1 -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if count > 0 -%}
+      {%- capture personalized_cards -%}
+        {{ purchased_cards }}
+        {%- for candidate in featured_collection.products -%}
+          {%- if count >= products_to_show -%}{%- break -%}{%- endif -%}
+          {%- liquid
+            assign product_token = candidate.id | prepend: '|' | append: '|'
+            assign type_token = candidate.type | prepend: '|' | append: '|'
+          -%}
+          {%- if candidate.available and candidate.type != blank and product_types contains type_token -%}
+            {%- unless purchased contains product_token -%}
+              <li>{% render 'luxo-product-card', product: candidate, card_context: 'seasonal-personalized', compact: true %}</li>
+              {%- assign count = count | plus: 1 -%}
+            {%- endunless -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+  {{- personalized_cards -}}
+{%- endif -%}

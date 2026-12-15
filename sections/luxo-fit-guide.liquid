@@ -1,0 +1,128 @@
+{{ 'luxo-fit-guide.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'luxo-fit-guide.js' | asset_url }}" defer></script>
+{%- liquid
+  assign first_product = section.blocks.first.settings.product
+  assign guide_photo = section.settings.image | default: first_product.media[1].preview_image | default: first_product.featured_image
+  assign heading = 'luxo.fit.heading' | t
+-%}
+<section class="luxo-fit" aria-labelledby="FitHeading-{{ section.id }}">
+  <div class="luxo-fit__layout">
+    {%- if guide_photo -%}
+      <div class="luxo-fit__image">
+        {{ guide_photo | image_url: width: 1200 | image_tag: widths: '360, 560, 760, 960, 1200', sizes: '(max-width: 749px) 100vw, 42vw', loading: 'lazy', alt: '' }}
+      </div>
+    {%- endif -%}
+    <div class="luxo-fit__content">
+      <h2 id="FitHeading-{{ section.id }}">{{ section.settings.heading | default: heading | escape }}</h2>
+      <p>{{ 'luxo.fit.intro' | t }}</p>
+      <luxo-fit-guide>
+        <details class="luxo-fit__details">
+          <summary><span>{{ 'luxo.fit.open' | t }}</span><span class="luxo-fit__indicator" aria-hidden="true"></span></summary>
+          <div class="luxo-fit__inside">
+            <div class="luxo-fit__method">
+              <p><strong>{{ 'luxo.fit.waist' | t }}</strong> {{ 'luxo.fit.waist_help' | t }}</p>
+              <p><strong>{{ 'luxo.fit.hips' | t }}</strong> {{ 'luxo.fit.hips_help' | t }}</p>
+            </div>
+            <div class="luxo-fit__converter" data-fit-interactive hidden>
+              <fieldset>
+                <legend>{{ 'luxo.fit.unit' | t }}</legend>
+                <div class="luxo-fit__units">
+                  <label><input type="radio" name="fit-unit-{{ section.id }}" value="cm" checked><span>cm</span></label>
+                  <label><input type="radio" name="fit-unit-{{ section.id }}" value="in"><span>in</span></label>
+                </div>
+              </fieldset>
+              <div class="luxo-fit__measurements">
+                <label for="FitWaist-{{ section.id }}">{{ 'luxo.fit.waist' | t }}
+                  <input id="FitWaist-{{ section.id }}" data-fit-measurement type="number" min="0" step="any" inputmode="decimal">
+                </label>
+                <label for="FitHip-{{ section.id }}">{{ 'luxo.fit.hips' | t }}
+                  <input id="FitHip-{{ section.id }}" data-fit-measurement type="number" min="0" step="any" inputmode="decimal">
+                </label>
+              </div>
+            </div>
+            {%- if section.blocks.size > 0 -%}
+              <div class="luxo-fit__model-select" data-fit-interactive hidden>
+                <label for="FitModel-{{ section.id }}">{{ 'luxo.fit.model' | t }}</label>
+                <select id="FitModel-{{ section.id }}" data-fit-model>
+                  {%- for block in section.blocks -%}
+                    {%- if block.settings.product != blank -%}
+                      <option value="{{ block.id }}">{{ block.settings.name | default: block.settings.product.title | escape }}</option>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </select>
+              </div>
+              {%- for block in section.blocks -%}
+                {%- assign current_product = block.settings.product -%}
+                {%- if current_product == blank -%}{%- continue -%}{%- endif -%}
+                {%- liquid
+                  assign size_position = 0
+                  assign size_option = nil
+                  for option in current_product.options_with_values
+                    assign option_key = option.name | handleize
+                    if option_key == 'size' or option_key == 'talla' or option_key == 'tamano'
+                      assign size_position = option.position
+                      assign size_option = option
+                      break
+                    endif
+                  endfor
+                -%}
+                {%- capture available_sizes -%}
+                  {%- if size_position > 0 -%}
+                    {%- assign seen = '|' -%}
+                    {%- for variant in current_product.variants -%}
+                      {%- unless variant.available -%}{%- continue -%}{%- endunless -%}
+                      {%- case size_position -%}
+                        {%- when 1 -%}{%- assign value = variant.option1 -%}
+                        {%- when 2 -%}{%- assign value = variant.option2 -%}
+                        {%- when 3 -%}{%- assign value = variant.option3 -%}
+                      {%- endcase -%}
+                      {%- assign token = value | prepend: '|' | append: '|' -%}
+                      {%- unless seen contains token -%}
+                        {%- assign seen = seen | append: value | append: '|' -%}
+                      {%- endunless -%}
+                    {%- endfor -%}
+                    {%- for size in size_option.values -%}
+                      {%- assign value = size.name | default: size -%}
+                      {%- assign token = value | prepend: '|' | append: '|' -%}
+                      {%- if seen contains token -%}<li>{{ value | escape }}</li>{%- endif -%}
+                    {%- endfor -%}
+                  {%- endif -%}
+                {%- endcapture -%}
+                <div class="luxo-fit__product" data-fit-product="{{ block.id }}" {{ block.shopify_attributes }}>
+                  {%- assign product_name = block.settings.name | default: current_product.title -%}
+                  {%- if available_sizes != blank -%}
+                    <p>{{ 'luxo.fit.available' | t }}</p>
+                    <ul role="list">{{ available_sizes }}</ul>
+                  {%- endif -%}
+                  <a href="{{ current_product.url }}">{{ 'luxo.fit.view_model' | t: model: product_name }}</a>
+                </div>
+              {%- endfor -%}
+            {%- endif -%}
+            {%- if section.settings.help_url != blank -%}
+              <a class="luxo-fit__help" href="{{ section.settings.help_url }}">{{ 'luxo.fit.help' | t }}</a>
+            {%- endif -%}
+          </div>
+        </details>
+      </luxo-fit-guide>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Luxo — Guía de tallas",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Título alternativo" },
+    { "type": "image_picker", "id": "image", "label": "Foto de la guía" },
+    { "type": "url", "id": "help_url", "label": "Enlace de atención al cliente" }
+  ],
+  "blocks": [
+    { "type": "model", "name": "Modelo de faja", "settings": [
+      { "type": "product", "id": "product", "label": "Producto" },
+      { "type": "text", "id": "name", "label": "Nombre corto" }
+    ] }
+  ],
+  "max_blocks": 4,
+  "presets": [{ "name": "Luxo — Guía de tallas" }]
+}
+{% endschema %}

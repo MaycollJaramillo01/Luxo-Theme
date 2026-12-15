@@ -1,0 +1,160 @@
+.luxo-reviews {
+  --reviews-ivory: var(--luxo-seasonal-ivory, #fbf7f3);
+  --reviews-blush: #f2c8cc;
+  background: var(--luxo-seasonal-red, #6a1228);
+  color: var(--reviews-ivory);
+  padding-block: clamp(64px, 9vw, 152px);
+}
+
+.luxo-reviews__container {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(40px, 6vw, 112px);
+  align-items: start;
+  width: min(calc(100% - clamp(32px, 7vw, 120px)), 1440px);
+  margin-inline: auto;
+}
+
+.luxo-reviews__intro {
+  position: sticky;
+  top: clamp(24px, 8vh, 96px);
+}
+
+.luxo-reviews h2 {
+  max-width: 12ch;
+  margin: 0;
+  color: inherit;
+  font-family: var(--luxo-seasonal-display, 'Manrope', Arial, sans-serif);
+  font-size: clamp(34px, 4.2vw, 60px);
+  font-weight: 680;
+  line-height: .98;
+  letter-spacing: -.055em;
+}
+
+.luxo-reviews__intro > p {
+  max-width: 38ch;
+  margin: clamp(20px, 2.4vw, 32px) 0 0;
+  font-size: clamp(16px, 1.15vw, 18px);
+  line-height: 1.55;
+}
+
+.luxo-reviews__sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  padding: 0;
+  margin: 20px 0 0;
+  list-style: none;
+}
+
+.luxo-reviews__sources a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: .3em;
+  transition: text-underline-offset 150ms ease-out, color 150ms ease-out;
+}
+
+.luxo-reviews__sources a:hover {
+  color: var(--reviews-blush);
+  text-underline-offset: .45em;
+}
+
+.luxo-reviews a:focus-visible {
+  outline: 2px solid var(--reviews-ivory);
+  outline-offset: 3px;
+}
+
+.luxo-reviews__list {
+  display: grid;
+  gap: clamp(40px, 4.4vw, 72px);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.luxo-reviews__item figure {
+  margin: 0;
+}
+
+.luxo-reviews__item blockquote {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.luxo-reviews__item blockquote p {
+  margin: 0;
+  /* ponytail: hang the opening quote mark so the words align with the heading's left edge */
+  text-indent: -.42em;
+  color: inherit;
+  font-family: var(--luxo-seasonal-display, 'Manrope', Arial, sans-serif);
+  font-size: clamp(22px, 2.1vw, 30px);
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -.035em;
+}
+
+.luxo-reviews__item:first-child blockquote p {
+  font-size: clamp(27px, 2.6vw, 36px);
+}
+
+.luxo-reviews__translation,
+.luxo-reviews__item figcaption {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.luxo-reviews__translation {
+  max-width: 48ch;
+  margin-top: 10px;
+  color: var(--reviews-blush);
+}
+
+.luxo-reviews__item figcaption {
+  margin-top: 14px;
+  color: var(--reviews-blush);
+}
+
+.luxo-reviews__item figcaption strong {
+  color: var(--reviews-ivory);
+  font-weight: 650;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .luxo-reviews__item {
+      animation: luxo-review-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 70%;
+    }
+  }
+}
+
+@keyframes luxo-review-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@media (max-width: 749px) {
+  .luxo-reviews__container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .luxo-reviews__intro {
+    position: static;
+  }
+
+  .luxo-reviews__item blockquote p {
+    text-indent: 0;
+  }
+}

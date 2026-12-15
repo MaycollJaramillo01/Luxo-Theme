@@ -1,0 +1,375 @@
+@font-face {
+  font-family: 'Manrope';
+  src: url('./luxo-manrope.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --luxo-seasonal-red: #6a1228;
+  --luxo-seasonal-red-deep: #530d20;
+  --luxo-seasonal-blush: #f4eae5;
+  --luxo-seasonal-ivory: #fbf7f3;
+  --luxo-seasonal-ink: #322622;
+  --luxo-seasonal-button-radius: 12px;
+  --luxo-seasonal-display: 'Manrope', 'Hanken Grotesk', Arial, sans-serif;
+}
+
+body.luxo-holiday .luxo-announcement {
+  background: var(--luxo-seasonal-red);
+  color: var(--luxo-seasonal-ivory);
+}
+
+.luxo-hero--holiday .luxo-hero__title {
+  font-family: var(--luxo-seasonal-display) !important;
+  font-weight: 680;
+  line-height: 1.02;
+  letter-spacing: -.065em;
+}
+
+.luxo-hero.luxo-hero--holiday {
+  display: grid;
+  grid-template-areas: "copy photo";
+  grid-template-columns: minmax(300px, .82fr) minmax(0, 1.18fr);
+  align-items: stretch;
+  min-height: 0;
+  color: var(--luxo-seasonal-ivory);
+  background: var(--luxo-seasonal-red);
+}
+
+.luxo-hero--holiday .luxo-hero__media {
+  position: relative;
+  grid-area: photo;
+  align-self: center;
+  aspect-ratio: var(--luxo-holiday-desktop-ratio, 16 / 9);
+  overflow: hidden;
+}
+
+.luxo-hero--holiday .luxo-hero__media img { object-fit: contain; }
+.luxo-hero--holiday .luxo-hero__veil:empty { display: none; }
+
+.luxo-hero--holiday .luxo-hero__inner {
+  display: grid;
+  grid-area: copy;
+  align-items: center;
+  width: 100%;
+  padding: clamp(22px, 3.5vw, 66px);
+}
+
+.luxo-hero--holiday .luxo-hero__content { width: 100%; }
+.luxo-hero--holiday .luxo-hero__secondary { opacity: 1; }
+
+.luxo-hero--holiday .luxo-button--light {
+  background: var(--luxo-seasonal-ivory);
+  color: var(--luxo-seasonal-red);
+}
+
+.luxo-seasonal {
+  background: var(--luxo-seasonal-ivory);
+  color: var(--luxo-seasonal-ink);
+  padding-block: clamp(34px, 5vw, 78px);
+}
+
+.luxo-seasonal__container {
+  width: min(100% - clamp(28px, 7vw, 120px), 1440px);
+  margin-inline: auto;
+}
+
+.luxo-seasonal__heading {
+  margin: 0 0 clamp(18px, 2.7vw, 36px);
+  color: inherit;
+  text-align: center;
+  font-family: var(--luxo-seasonal-display) !important;
+  font-size: clamp(2.85rem, 4vw, 5.7rem);
+  font-weight: 630;
+  letter-spacing: -.06em;
+  line-height: 1.08;
+  text-wrap: balance;
+  text-transform: none;
+}
+
+.luxo-seasonal--categories {
+  color: var(--luxo-seasonal-red-deep);
+  background: var(--luxo-seasonal-ivory);
+}
+
+.luxo-seasonal-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 1.1vw, 16px);
+}
+
+.luxo-seasonal-tile {
+  position: relative;
+  display: flex;
+  align-items: end;
+  isolation: isolate;
+  aspect-ratio: 1 / 1.11;
+  overflow: hidden;
+  color: #fbf7f3;
+  background: #e7dbd4;
+  text-decoration: none;
+}
+
+.luxo-seasonal-tile img,
+.luxo-seasonal-story__portrait > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--seasonal-position, center 28%);
+}
+
+.luxo-seasonal-tile::after,
+.luxo-seasonal-story__portrait::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, transparent 53%, #24191526 70%, #241915d9 100%);
+  content: '';
+}
+
+.luxo-seasonal-tile__caption {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  padding: clamp(12px, 2vw, 30px) 10px;
+  text-align: center;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  font: 620 clamp(1.6rem, 1.9vw, 3rem)/1.12 var(--luxo-seasonal-display);
+  text-wrap: balance;
+}
+
+.luxo-seasonal--featured {
+  background: var(--luxo-seasonal-blush);
+}
+
+.luxo-seasonal--featured .luxo-seasonal-tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.luxo-seasonal--featured .luxo-seasonal-tile {
+  aspect-ratio: 1.28;
+}
+
+.luxo-seasonal-tile__action {
+  justify-self: center;
+  border-bottom: 1px solid currentColor;
+  padding-block-end: 4px;
+  font: 600 1.2rem/1.2 var(--luxo-font, sans-serif);
+  letter-spacing: .04em;
+}
+
+.luxo-seasonal--bestsellers .luxo-seasonal__heading {
+  margin-block-end: 14px;
+}
+
+.luxo-seasonal-tabs__nav {
+  display: flex;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 38px);
+  margin-bottom: clamp(16px, 3vw, 34px);
+  padding: 2px 4px 5px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  color: var(--luxo-seasonal-red);
+}
+
+.luxo-seasonal-tabs__nav a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 2px solid transparent;
+  padding-inline: 6px;
+  color: inherit;
+  text-decoration: none;
+  font-family: var(--luxo-seasonal-display);
+  font-size: clamp(1.3rem, 1.35vw, 1.65rem);
+  white-space: nowrap;
+}
+
+.luxo-seasonal-tabs__nav [aria-selected='true'] {
+  border-color: var(--luxo-seasonal-red-deep);
+  font-weight: 700;
+}
+
+.luxo-seasonal [hidden] {
+  display: none !important;
+}
+
+.luxo-seasonal-tabs__note {
+  margin: 0 0 18px;
+  text-align: center;
+  color: var(--luxo-seasonal-red);
+}
+
+.luxo-seasonal-products {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3 * 16px) / 4);
+  gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 4px 2px 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-color: var(--luxo-seasonal-red-deep) var(--luxo-seasonal-blush);
+  scrollbar-width: thin;
+}
+
+.luxo-seasonal-products > li { min-width: 0; scroll-snap-align: start; }
+
+.luxo-seasonal .luxo-card__media {
+  aspect-ratio: 4 / 5;
+  background: #f3ebe5;
+}
+
+.luxo-seasonal .luxo-card__content { padding-inline: 0; }
+
+.luxo-seasonal .luxo-card__quick-add {
+  background: var(--luxo-seasonal-red);
+  color: var(--luxo-seasonal-ivory);
+  border-color: var(--luxo-seasonal-red);
+}
+
+.luxo-seasonal .luxo-card__quick-add:hover {
+  background: var(--luxo-seasonal-red-deep);
+  color: var(--luxo-seasonal-ivory);
+  border-color: var(--luxo-seasonal-red-deep);
+}
+
+.luxo-seasonal-tabs__more { margin-top: 20px; text-align: center; }
+
+.luxo-seasonal__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 28px;
+  color: #fbf7f3;
+  background: var(--luxo-seasonal-red);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.luxo-seasonal--story {
+  background: #f6efea;
+}
+
+.luxo-seasonal-story {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+  gap: clamp(14px, 3vw, 42px);
+}
+
+.luxo-seasonal-story__portrait {
+  position: relative;
+  display: flex;
+  align-self: start;
+  aspect-ratio: 4 / 5;
+  align-items: end;
+  isolation: isolate;
+  background: var(--luxo-seasonal-red);
+  color: var(--luxo-seasonal-ivory);
+}
+
+.luxo-seasonal-story__portrait .luxo-seasonal__heading {
+  position: relative;
+  z-index: 1;
+  padding: 16px 20px;
+  width: 100%;
+}
+
+.luxo-seasonal-story__products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 24px);
+  align-content: center;
+}
+
+.luxo-seasonal :is(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.luxo-seasonal-tile:focus-visible { outline-offset: -5px !important; }
+
+@media (max-width: 989px) {
+  .luxo-seasonal-products { grid-auto-columns: calc((100% - 2 * 16px) / 3); }
+}
+
+@media (max-width: 749px) {
+  .luxo-hero.luxo-hero--holiday {
+    grid-template-areas: "photo" "copy";
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .luxo-hero--holiday .luxo-hero__media { aspect-ratio: var(--luxo-holiday-mobile-ratio, 9 / 16); }
+  .luxo-hero--holiday .luxo-hero__inner { padding: 12px 14px; }
+  .luxo-hero--holiday .luxo-kicker { display: none; }
+  .luxo-hero--holiday .luxo-hero__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .luxo-hero--holiday .luxo-hero__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 12px;
+    margin-top: 0;
+  }
+  .luxo-hero--holiday .luxo-hero__actions .luxo-button { min-height: 44px; padding-inline: 8px; }
+  .luxo-hero--holiday .luxo-hero__secondary {
+    min-height: 44px;
+    justify-content: center;
+    padding: 6px 0;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .luxo-seasonal-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .luxo-seasonal .luxo-card:hover .luxo-card__image--primary + .luxo-card__image--secondary { opacity: 0 !important; }
+  .luxo-seasonal-tile { aspect-ratio: 1 / 1.06; }
+  .luxo-seasonal-tabs__nav { justify-content: safe center; }
+  .luxo-seasonal-products { grid-auto-columns: calc((100% - 14px) / 2); gap: 14px; }
+  .luxo-seasonal-story { grid-template-columns: 1fr; gap: 16px; }
+  .luxo-seasonal-story__portrait { min-height: 0; width: 100%; aspect-ratio: 4 / 5; }
+  .luxo-seasonal :is(.luxo-card__quick-add, .luxo-card__title) { overflow-wrap: anywhere; }
+  .luxo-seasonal .luxo-card__quick-add { min-height: 44px; padding-inline: 6px; }
+  .luxo-seasonal .luxo-card__colors .card-color-options { gap: 1px; }
+}
+
+@media (max-width: 549px) {
+  .luxo-seasonal--featured .luxo-seasonal-tiles { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 750px) {
+  .luxo-seasonal [data-personal] { display: none !important; }
+}
+
+
+.luxo-hero--holiday .luxo-hero__actions :is(.luxo-button, .luxo-hero__secondary),
+.luxo-seasonal .luxo-card__quick-add {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 1.3rem;
+}
+
+.luxo-seasonal--categories .luxo-seasonal-tile__caption {
+  padding-inline: 12px;
+}
+
+.luxo-hero--holiday .luxo-button,
+.luxo-seasonal .luxo-card__quick-add,
+.luxo-seasonal__button {
+  border-radius: var(--luxo-seasonal-button-radius);
+}

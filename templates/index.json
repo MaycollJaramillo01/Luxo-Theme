@@ -12,77 +12,146 @@
     "luxo_hero": {
       "type": "luxo-commerce-hero",
       "settings": {
-        "desktop_image": "shopify://shop_images/Luxo_boutique_web.png",
-        "mobile_image": "shopify://shop_images/Luxo_boutique_web.png",
+        "desktop_image": "shopify://shop_images/IMG_1189_1.png",
+        "mobile_image": "shopify://shop_images/IMG_1190_1.png",
         "image_position": "center top",
-        "desktop_height": 760,
-        "mobile_height": 620,
+        "desktop_height": 660,
+        "mobile_height": 500,
         "kicker": "NUEVA EDICIÓN",
         "heading": "Soporte que se siente tuyo.",
         "copy": "<p>Diseñadas para cada etapa. Hechas para acompañar cómo te mueves, trabajas y vives.</p>",
         "primary_label": "COMPRAR FAJAS",
-        "primary_link": "shopify://collections/fajas-de-mediana-compresion",
+        "primary_link": "shopify://collections/todas-las-fajas",
         "secondary_label": "VER NOVEDADES",
-        "secondary_link": "/collections/all?sort_by=created-descending",
+        "secondary_link": "shopify://products/gift-card",
         "text_color": "light",
         "overlay_color": "#110d0b",
         "overlay_opacity": 50,
-        "gradient_opacity": 55
+        "gradient_opacity": 55,
+        "home_locale_copy": true,
+        "holiday": true
       }
     },
     "luxo_categories": {
-      "type": "luxo-shop-by-intent",
+      "type": "luxo-seasonal-tiles",
+      "settings": {
+        "layout": "categories"
+      },
       "blocks": {
-        "daily": {
-          "type": "category",
+        "shapewear": {
+          "type": "tile",
           "settings": {
-            "collection": "fajas-de-mediana-compresion",
-            "image": "shopify://shop_images/IMG_8358.png",
-            "image_position": "center top",
-            "title": "COMPRESIÓN DIARIA",
-            "link": ""
+            "caption": "shapewear",
+            "collection": "todas-las-fajas",
+            "position": "center 25%",
+            "image": "shopify://shop_images/IMG_8358.png"
           }
         },
-        "fashion": {
-          "type": "category",
+        "bras": {
+          "type": "tile",
           "settings": {
-            "collection": "top-picks",
-            "image": "shopify://shop_images/IMG_8360.png",
-            "image_position": "center top",
-            "title": "MODA QUE ACOMPAÑA",
-            "link": ""
+            "caption": "bras",
+            "collection": "brasieres",
+            "position": "center 25%"
+          }
+        },
+        "shorts": {
+          "type": "tile",
+          "settings": {
+            "caption": "shorts",
+            "collection": "fajas-short-con-levantamiento-de-gluteos",
+            "position": "center 25%"
+          }
+        },
+        "invisible": {
+          "type": "tile",
+          "settings": {
+            "caption": "invisible",
+            "collection": "fajas-body-invisibles",
+            "position": "center 25%"
+          }
+        },
+        "medium": {
+          "type": "tile",
+          "settings": {
+            "caption": "medium",
+            "collection": "fajas-de-mediana-compresion",
+            "position": "center 25%",
+            "image": "shopify://shop_images/IMG_8360.png"
+          }
+        },
+        "high": {
+          "type": "tile",
+          "settings": {
+            "caption": "high",
+            "collection": "fajas-de-maxima-compresion",
+            "position": "center 25%"
           }
         },
         "postpartum": {
-          "type": "category",
+          "type": "tile",
           "settings": {
-            "collection": "fajas-de-maxima-compresion",
-            "image": "shopify://shop_images/IMG_8359.png",
-            "image_position": "center top",
-            "title": "POSTPARTO",
-            "link": ""
+            "caption": "postpartum",
+            "collection": "fajas-postquirurgicas-colombianas",
+            "position": "center 25%",
+            "image": "shopify://shop_images/IMG_8359.png"
+          }
+        },
+        "strapless": {
+          "type": "tile",
+          "settings": {
+            "caption": "strapless",
+            "collection": "fajas-strapless",
+            "position": "center 25%"
           }
         }
       },
       "block_order": [
-        "daily",
-        "fashion",
-        "postpartum"
-      ],
-      "settings": {
-        "heading": "Comprar según tu momento"
-      }
+        "shapewear",
+        "bras",
+        "shorts",
+        "invisible",
+        "medium",
+        "high",
+        "postpartum",
+        "strapless"
+      ]
     },
     "luxo_products": {
-      "type": "luxo-product-edit",
+      "type": "luxo-seasonal-bestsellers",
       "settings": {
-        "kicker": "MÁS ELEGIDAS",
-        "heading": "Las que siempre vuelven al carrito",
-        "collection": "top-picks",
-        "products_to_show": 4,
-        "columns": 4,
-        "view_all_label": "VER TODA LA SELECCIÓN"
-      }
+        "products_to_show": 6,
+        "enable_mobile_experiment": false,
+        "preview_arm": "off"
+      },
+      "blocks": {
+        "shapewear": {
+          "type": "tab",
+          "settings": {
+            "collection": "todas-las-fajas",
+            "label": "shapewear"
+          }
+        },
+        "high": {
+          "type": "tab",
+          "settings": {
+            "collection": "fajas-de-maxima-compresion",
+            "label": "high"
+          }
+        },
+        "bras": {
+          "type": "tab",
+          "settings": {
+            "collection": "brasieres",
+            "label": "bras"
+          }
+        }
+      },
+      "block_order": [
+        "shapewear",
+        "high",
+        "bras"
+      ]
     },
     "luxo_support_edit": {
       "type": "luxo-product-edit",
@@ -93,7 +162,8 @@
         "products_to_show": 4,
         "columns": 4,
         "view_all_label": "COMPRAR COMPRESIÓN MEDIA"
-      }
+      },
+      "disabled": true
     },
     "luxo_routine": {
       "type": "luxo-routine-builder",
@@ -105,7 +175,8 @@
         "collection": "bundles",
         "panel_heading": "Completa tu selección",
         "cta_label": "VER BUNDLES"
-      }
+      },
+      "disabled": true
     },
     "luxo_final_cta": {
       "type": "luxo-bottom-cta",
@@ -124,15 +195,123 @@
         "dark_color": "#171513",
         "border_color": "#d8d1c9",
         "muted_color": "#6f675d"
+      },
+      "disabled": true
+    },
+    "luxo_featured": {
+      "type": "luxo-seasonal-tiles",
+      "settings": {
+        "layout": "featured"
+      },
+      "blocks": {
+        "gift": {
+          "type": "tile",
+          "settings": {
+            "caption": "gift",
+            "product": "gift-card",
+            "image": "shopify://shop_images/luxo-gift-card-letrero.jpg",
+            "position": "center center"
+          }
+        },
+        "party": {
+          "type": "tile",
+          "settings": {
+            "caption": "holiday_fit",
+            "collection": "fajas-strapless",
+            "product": "faja-jhoa-strapless",
+            "position": "center 25%"
+          }
+        }
+      },
+      "block_order": [
+        "gift",
+        "party"
+      ]
+    },
+    "luxo_story": {
+      "type": "luxo-seasonal-story",
+      "settings": {
+        "image": "shopify://shop_images/JHOA_3.jpg",
+        "product_one": "faja-jhoa",
+        "product_two": "faja-completa-con-broches-031"
       }
+    },
+    "luxo_reviews": {
+      "type": "luxo-reviews",
+      "settings": {
+        "store_source": "https://www.luxoboutique.com/pages/fajas-luxo-boutique",
+        "houston_source": "https://www.loc8nearme.com/texas/houston/luxo-boutique-in-houston-chimney-rock/8089269/"
+      },
+      "blocks": {
+        "genesis": {
+          "type": "review",
+          "settings": {
+            "author": "Genesis L.",
+            "quote": "La atencion supera las expectativas",
+            "translation": "The customer service exceeds expectations",
+            "language": "es",
+            "source": "store"
+          }
+        },
+        "liseth": {
+          "type": "review",
+          "settings": {
+            "author": "Liseth G.",
+            "quote": "Las fajas son muy buena calidad",
+            "translation": "The shapewear is very good quality",
+            "language": "es",
+            "source": "store"
+          }
+        },
+        "houstonquality": {
+          "type": "review",
+          "settings": {
+            "author": "",
+            "quote": "I love the fajas from here because they don’t make you feel suffocated.",
+            "translation": "Me encantan las fajas de aquí porque no te hacen sentir asfixiada.",
+            "language": "en",
+            "source": "houston"
+          }
+        },
+        "darling": {
+          "type": "review",
+          "settings": {
+            "author": "Darling R.",
+            "quote": "Me encantan todos los productos de luxo",
+            "translation": "I love all of Luxo’s products",
+            "language": "es",
+            "source": "store"
+          }
+        },
+        "houstoncomfort": {
+          "type": "review",
+          "settings": {
+            "author": "",
+            "quote": "they are super comfy and flattering on your body",
+            "translation": "Son muy cómodas y favorecen la figura",
+            "language": "en",
+            "source": "houston"
+          }
+        }
+      },
+      "block_order": [
+        "genesis",
+        "liseth",
+        "houstonquality",
+        "darling",
+        "houstoncomfort"
+      ]
     }
   },
   "order": [
     "luxo_hero",
     "luxo_categories",
     "luxo_products",
+    "luxo_featured",
+    "luxo_story",
     "luxo_support_edit",
     "luxo_routine",
-    "luxo_final_cta"
+    "luxo_final_cta",
+    "luxo_reviews"
   ]
 }

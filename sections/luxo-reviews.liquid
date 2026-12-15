@@ -1,0 +1,91 @@
+{%- liquid
+  assign review_count = 0
+  for block in section.blocks
+    if block.settings.quote != blank
+      assign review_count = review_count | plus: 1
+    endif
+  endfor
+-%}
+{%- if review_count > 0 -%}
+  {{ 'luxo-reviews.css' | asset_url | stylesheet_tag }}
+  {%- liquid
+    assign current_language = request.locale.iso_code | split: '-' | first
+    assign heading_id = 'LuxoReviewsHeading-' | append: section.id
+  -%}
+  <section class="luxo-reviews" aria-labelledby="{{ heading_id }}">
+    <div class="luxo-reviews__container">
+      <div class="luxo-reviews__intro">
+        <h2 id="{{ heading_id }}">{{ 'luxo.reviews.heading' | t }}</h2>
+        <p>{{ 'luxo.reviews.intro' | t }}</p>
+        {%- if section.settings.store_source != blank or section.settings.houston_source != blank -%}
+          <ul class="luxo-reviews__sources" aria-label="{{ 'luxo.reviews.sources' | t | escape }}" role="list">
+            {%- if section.settings.store_source != blank -%}
+              <li><a href="{{ section.settings.store_source | escape }}">{{ 'luxo.reviews.link_store' | t }}</a></li>
+            {%- endif -%}
+            {%- if section.settings.houston_source != blank -%}
+              <li><a href="{{ section.settings.houston_source | escape }}">{{ 'luxo.reviews.link_houston' | t }}</a></li>
+            {%- endif -%}
+          </ul>
+        {%- endif -%}
+      </div>
+      <ul class="luxo-reviews__list" role="list">
+        {%- for block in section.blocks -%}
+          {%- if block.settings.quote == blank -%}{%- continue -%}{%- endif -%}
+          {%- liquid
+            assign author = 'luxo.reviews.anonymous' | t
+            assign author = block.settings.author | default: author
+            assign source_key = 'luxo.reviews.source_' | append: block.settings.source
+            assign show_translation = false
+            if block.settings.language != current_language and block.settings.translation != blank
+              if current_language == 'es' or current_language == 'en'
+                assign show_translation = true
+              endif
+            endif
+          -%}
+          <li class="luxo-reviews__item" {{ block.shopify_attributes }}>
+            <figure>
+              {%- comment -%} ponytail: original words stay as written; translation sits under them instead of replacing them {%- endcomment -%}
+              <blockquote lang="{{ block.settings.language | escape }}"><p>“{{ block.settings.quote | escape }}”</p></blockquote>
+              {%- if show_translation -%}
+                <p class="luxo-reviews__translation" lang="{{ current_language }}"><span class="visually-hidden">{{ 'luxo.reviews.translated' | t }}: </span>{{ block.settings.translation | escape }}</p>
+              {%- endif -%}
+              <figcaption><strong>{{ author | escape }}</strong> · {{ source_key | t }}</figcaption>
+            </figure>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Luxo · Reviews",
+  "enabled_on": { "templates": ["index"] },
+  "max_blocks": 12,
+  "settings": [
+    { "type": "url", "id": "store_source", "label": "Luxo testimonials URL" },
+    { "type": "url", "id": "houston_source", "label": "Chimney Rock reviews URL" }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        { "type": "text", "id": "author", "label": "Author" },
+        { "type": "textarea", "id": "quote", "label": "Original excerpt" },
+        {
+          "type": "select", "id": "language", "label": "Original language", "default": "es",
+          "options": [{ "value": "es", "label": "Spanish" }, { "value": "en", "label": "English" }]
+        },
+        { "type": "textarea", "id": "translation", "label": "Translated excerpt" },
+        {
+          "type": "select", "id": "source", "label": "Source", "default": "store",
+          "options": [{ "value": "store", "label": "Luxo Boutique" }, { "value": "houston", "label": "Chimney Rock" }]
+        }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Luxo · Reviews" }]
+}
+{% endschema %}

@@ -1,0 +1,37 @@
+{%- liquid
+  assign first = section.settings.product_one
+  assign second = section.settings.product_two
+  assign photo = section.settings.image | default: first.featured_image
+  assign default_heading = 'luxo.seasonal.story' | t
+  assign heading = section.settings.heading | default: default_heading
+-%}
+{%- if photo and first != blank and second != blank -%}
+  <section class="luxo-seasonal luxo-seasonal--story" aria-labelledby="SeasonalStory-{{ section.id }}">
+    <div class="luxo-seasonal__container">
+      <div class="luxo-seasonal-story">
+        <div class="luxo-seasonal-story__portrait">
+          {{ photo | image_url: width: 1600 | image_tag: widths: '420, 680, 960, 1280, 1600', sizes: '(max-width: 749px) 94vw, 42vw', loading: 'lazy', alt: photo.alt }}
+          <h2 class="luxo-seasonal__heading" id="SeasonalStory-{{ section.id }}">{{ heading | escape }}</h2>
+        </div>
+        <div class="luxo-seasonal-story__products">
+          {%- render 'luxo-product-card', product: first, compact: true, card_context: 'story-one' -%}
+          {%- render 'luxo-product-card', product: second, compact: true, card_context: 'story-two' -%}
+        </div>
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Luxo — Imagen y productos",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Título alternativo" },
+    { "type": "image_picker", "id": "image", "label": "Imagen vertical" },
+    { "type": "product", "id": "product_one", "label": "Primer producto" },
+    { "type": "product", "id": "product_two", "label": "Segundo producto" }
+  ],
+  "presets": [{ "name": "Luxo — Imagen y productos" }]
+}
+{% endschema %}
+

@@ -134,9 +134,9 @@
 
 {%- if section.settings.show_announcement and section.settings.announcement_text != blank -%}
   {%- if announcement_link != blank -%}
-    <a class="luxo-announcement" href="{{ announcement_link }}">{{ section.settings.announcement_text | escape }}</a>
+    <a class="luxo-announcement" href="{{ announcement_link }}">{% if section.settings.announcement_text == 'ENVÍOS A TODO EE. UU.' %}{{ 'luxo.nav.shipping' | t }}{% else %}{{ section.settings.announcement_text | escape }}{% endif %}</a>
   {%- else -%}
-    <div class="luxo-announcement" role="status">{{ section.settings.announcement_text | escape }}</div>
+    <div class="luxo-announcement" role="status">{% if section.settings.announcement_text == 'ENVÍOS A TODO EE. UU.' %}{{ 'luxo.nav.shipping' | t }}{% else %}{{ section.settings.announcement_text | escape }}{% endif %}</div>
   {%- endif -%}
 {%- endif -%}
 
@@ -144,7 +144,9 @@
   <div class="luxo-header__inner">
     <details class="luxo-mobile-menu">
       <summary
-        aria-label="Abrir menú"
+        aria-label="{{ 'luxo.nav.open' | t }}"
+        data-open-label="{{ 'luxo.nav.open' | t }}"
+        data-close-label="{{ 'luxo.nav.close' | t }}"
         aria-expanded="false"
         aria-controls="LuxoMobilePanel-{{ section.id }}"
       >
@@ -154,18 +156,18 @@
       <div class="luxo-mobile-menu__panel" id="LuxoMobilePanel-{{ section.id }}">
         <div class="luxo-mobile-menu__top">
           <span>{{ section.settings.wordmark | escape }}</span>
-          <span>Menú</span>
+          <span>{{ 'luxo.nav.menu' | t }}</span>
         </div>
-        <nav class="luxo-mobile-nav" aria-label="Navegación móvil">
+        <nav class="luxo-mobile-nav" aria-label="{{ 'luxo.nav.mobile' | t }}">
           {%- if section.blocks.size > 0 -%}
             {%- for block in section.blocks -%}
               {%- if block.type == 'nav_item' -%}
                 <a class="{% if block.settings.featured %}luxo-mobile-nav__featured{% endif %}" href="{{ block.settings.link | default: routes.all_products_collection_url }}" {{ block.shopify_attributes }}>
-                  <span>{{ block.settings.label | escape }}</span><span aria-hidden="true">↗</span>
+                  <span>{% render 'luxo-nav-label', label: block.settings.label %}</span><span aria-hidden="true">↗</span>
                 </a>
               {%- else -%}
                 <a class="luxo-mobile-nav__child" href="{{ block.settings.link | default: routes.all_products_collection_url }}" {{ block.shopify_attributes }}>
-                  <span>{{ block.settings.label | escape }}</span>
+                  <span>{% render 'luxo-nav-label', label: block.settings.label %}</span>
                 </a>
               {%- endif -%}
             {%- endfor -%}
@@ -176,13 +178,13 @@
           {%- endif -%}
         </nav>
         <div class="luxo-mobile-menu__secondary">
-          <a href="{{ routes.search_url }}">Buscar</a>
-          {%- if shop.customer_accounts_enabled -%}<a href="{{ routes.account_url }}">Mi cuenta</a>{%- endif -%}
+          <a href="{{ routes.search_url }}">{{ 'luxo.nav.search' | t }}</a>
+          {%- if shop.customer_accounts_enabled -%}<a href="{{ routes.account_url }}">{{ 'luxo.nav.account' | t }}</a>{%- endif -%}
         </div>
       </div>
     </details>
 
-    <nav class="luxo-header__nav luxo-header__nav--left" aria-label="Navegación principal">
+    <nav class="luxo-header__nav luxo-header__nav--left" aria-label="{{ 'luxo.nav.primary' | t }}">
       {%- if section.blocks.size > 0 -%}
         {%- assign group_index = 0 -%}
         {%- for block in section.blocks -%}
@@ -198,7 +200,7 @@
       {%- endif -%}
     </nav>
 
-    <a class="luxo-header__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }} — Inicio">
+    <a class="luxo-header__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }} — {{ 'luxo.nav.home' | t }}">
       <img
         src="{{ 'luxo-logo.png' | asset_url }}"
         alt="{{ section.settings.wordmark | default: shop.name | escape }}"
@@ -209,7 +211,7 @@
     </a>
 
     <div class="luxo-header__right">
-      <nav class="luxo-header__nav luxo-header__nav--right" aria-label="Colecciones destacadas">
+      <nav class="luxo-header__nav luxo-header__nav--right" aria-label="{{ 'luxo.nav.featured' | t }}">
         {%- if section.blocks.size > 0 -%}
           {%- assign group_index = 0 -%}
           {%- for block in section.blocks -%}
@@ -226,15 +228,15 @@
       </nav>
 
       <div class="luxo-header__tools">
-        <a class="luxo-header__tool" href="{{ routes.search_url }}" aria-label="Buscar">
+        <a class="luxo-header__tool" href="{{ routes.search_url }}" aria-label="{{ 'luxo.nav.search' | t }}">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
         </a>
         {%- if shop.customer_accounts_enabled -%}
-          <a class="luxo-header__tool luxo-header__account" href="{{ routes.account_url }}" aria-label="Mi cuenta">
+          <a class="luxo-header__tool luxo-header__account" href="{{ routes.account_url }}" aria-label="{{ 'luxo.nav.account' | t }}">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c.8-4.2 3.1-6.2 7-6.2s6.2 2 7 6.2"/></svg>
           </a>
         {%- endif -%}
-        <a class="luxo-header__tool" href="{{ routes.cart_url }}" id="cart-icon-bubble" aria-label="Bolsa">
+        <a class="luxo-header__tool" href="{{ routes.cart_url }}" id="cart-icon-bubble" aria-label="{{ 'luxo.nav.bag' | t }}">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 8h12l-1 13H7L6 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
           {%- if cart != empty -%}
             <span class="luxo-header__count" aria-hidden="true">{{ cart.item_count }}</span>

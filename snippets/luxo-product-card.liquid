@@ -13,6 +13,9 @@
     assign is_on_sale = true
   endif
   assign card_form_id = 'LuxoCardForm-' | append: section.id | append: '-' | append: card_product.id
+  if card_context != blank
+    assign card_form_id = card_form_id | append: '-' | append: card_context
+  endif
 
   assign is_bestseller = false
   for product_tag in card_product.tags
@@ -30,7 +33,7 @@
 -%}
 
 {%- if card_product != blank -%}
-  <article class="luxo-card">
+  <article class="luxo-card" data-luxo-preview-card>
     <a class="luxo-card__media" href="{{ card_product.url }}" aria-label="{{ card_product.title | escape }}">
       {%- if primary_media != blank -%}
         {{ primary_media | image_url: width: 1200 | image_tag:
@@ -55,18 +58,18 @@
 
       <span class="luxo-card__badges">
         {%- if card_product.available == false -%}
-          <span class="luxo-card__badge">Agotado</span>
+          <span class="luxo-card__badge">{{ 'luxo.card.sold_out' | t }}</span>
         {%- elsif is_bestseller -%}
-          <span class="luxo-card__badge luxo-card__badge--light">Bestseller</span>
+          <span class="luxo-card__badge luxo-card__badge--light">{{ 'luxo.card.bestseller' | t }}</span>
         {%- elsif is_on_sale -%}
-          <span class="luxo-card__badge">Oferta</span>
+          <span class="luxo-card__badge">{{ 'luxo.card.sale' | t }}</span>
         {%- endif -%}
       </span>
     </a>
 
     <div class="luxo-card__content">
       {%- comment -%} Slot fijo: reserva el alto aunque el producto no tenga colores {%- endcomment -%}
-      <div class="luxo-card__colors">{% render 'luxo-card-color-options', product: card_product %}</div>
+      <div class="luxo-card__colors">{% render 'luxo-card-color-options', product: card_product, preview_on_card: true %}<span class="luxo-card__color-status" role="status" data-luxo-color-status></span></div>
 
       <div class="luxo-card__meta">
         <div class="luxo-card__title-row">
@@ -82,12 +85,12 @@
             </span>
           {%- endif -%}
         </div>
-        {%- if card_product.description != blank -%}
+        {%- if compact != true and card_product.description != blank -%}
           <p class="luxo-card__subtitle">{{ card_product.description | strip_html | truncatewords: 8 }}</p>
         {%- endif -%}
         <div class="luxo-card__price">
           {%- if card_product.price_varies -%}
-            <span>Desde {{ card_product.price_min | money }}</span>
+            <span>{%- assign minimum_price = card_product.price_min | money -%}{{ 'luxo.card.from_price' | t: price: minimum_price }}</span>
           {%- else -%}
             <span>{{ card_product.price | money }}</span>
           {%- endif -%}
@@ -106,13 +109,13 @@
             {%- form 'product', card_product, id: card_form_id, novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
               <input type="hidden" name="id" value="{{ selected_variant.id }}">
               <button class="luxo-card__quick-add" type="submit" name="add">
-                <span>Agregar rápido</span>
+                <span>{{ 'luxo.card.add' | t }}</span>
                 {%- render 'loading-spinner' -%}
               </button>
             {%- endform -%}
           </product-form>
         {%- else -%}
-          <a class="luxo-card__quick-add" href="{{ card_product.url }}">Elegir opciones</a>
+          <a class="luxo-card__quick-add" href="{{ card_product.url }}">{{ 'luxo.card.choose' | t }}</a>
         {%- endif -%}
       {%- endif -%}
     </div>

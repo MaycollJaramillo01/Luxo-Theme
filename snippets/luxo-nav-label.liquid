@@ -1,0 +1,11 @@
+{%- liquid
+  assign label_slug = label | handleize
+  assign translated_labels = '|fajas|ver-todas|colombianas|maxima-compresion|mediana-compresion|short-con-levantamiento|uso-diario-y-postparto|body-invisibles|strapless|ropa|blusas|faldas|tops|vestidos|sets|bienestar|todos-los-suplementos|para-tu-salud|para-adelgazar|belleza-y-cuidado|ofertas|bestsellers|'
+  assign label_token = label_slug | prepend: '|' | append: '|'
+  if translated_labels contains label_token
+    assign key = 'luxo.nav.labels.' | append: label_slug
+    echo key | t | escape
+  else
+    echo label | escape
+  endif
+-%}

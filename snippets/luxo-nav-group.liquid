@@ -18,7 +18,7 @@
         {%- break -%}
       {%- endif -%}
     {%- elsif started -%}
-      <a class="luxo-nav-panel__link" href="{{ candidate.settings.link | default: routes.all_products_collection_url }}" {{ candidate.shopify_attributes }}>{{ candidate.settings.label | escape }}</a>
+      <a class="luxo-nav-panel__link" href="{{ candidate.settings.link | default: routes.all_products_collection_url }}" {{ candidate.shopify_attributes }}>{% render 'luxo-nav-label', label: candidate.settings.label %}</a>
     {%- endif -%}
   {%- endfor -%}
 {%- endcapture -%}
@@ -34,7 +34,7 @@
     {% if has_children %}aria-haspopup="true"{% endif %}
     {{ block.shopify_attributes }}
   >
-    {{- block.settings.label | escape -}}
+    {%- render 'luxo-nav-label', label: block.settings.label -%}
     {%- if has_children -%}
       <svg class="luxo-nav-group__chevron" viewBox="0 0 12 8" aria-hidden="true">
         <path d="m1 1 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/>
