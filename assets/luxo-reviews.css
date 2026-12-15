@@ -87,6 +87,7 @@
   padding: 0;
   margin: 0;
   border: 0;
+  color: inherit;
 }
 
 .luxo-reviews__item blockquote p {
