@@ -1,0 +1,5 @@
+{%- case filter.param_name -%}
+  {%- when 'filter.v.availability' -%}{{- 'luxo.shop.availability' | t -}}
+  {%- when 'filter.v.price' -%}{{- 'luxo.shop.price' | t -}}
+  {%- else -%}{{- filter.label | escape -}}
+{%- endcase -%}

@@ -1,0 +1,68 @@
+.luxo-snow-toggle:not([hidden]) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 30px;
+  margin-inline: auto;
+  padding: 0;
+  color: var(--luxo-ink);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.luxo-announcement:has(+ .luxo-snow-toggle:not([hidden])) { padding-inline: 48px; }
+.luxo-announcement + .luxo-snow-toggle:not([hidden]) {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 6px;
+  color: white;
+}
+
+.luxo-snow-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.luxo-snow-toggle svg { transition: opacity 150ms ease-in-out; }
+.luxo-snow-toggle[aria-pressed="false"] svg { opacity: .6; }
+.luxo-snow-toggle[aria-pressed="false"]::after {
+  content: "";
+  position: absolute;
+  width: 23px;
+  height: 1px;
+  transform: rotate(45deg);
+  background: currentColor;
+}
+
+.luxo-snow:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 5;
+  pointer-events: none;
+  user-select: none;
+}
+
+.luxo-snow i {
+  position: absolute;
+  top: -8px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px 1px rgb(255 255 255 / 36%), 0 1px 3px rgb(86 67 76 / 22%);
+  animation: luxo-snowfall linear infinite;
+}
+
+.luxo-snow i:nth-child(3n) { opacity: .5; filter: blur(1px); }
+.luxo-snow i:nth-child(3n+1) { opacity: .8; }
+
+@keyframes luxo-snowfall {
+  0% { transform: translate3d(0, 0, 0); }
+  48% { transform: translate3d(var(--drift), 49vh, 0); }
+  100% { transform: translate3d(0, calc(100vh + 16px), 0); }
+}
+
+@media (max-width: 749px) {
+  .luxo-snow i:nth-child(n+13) { display: none; }
+}
+
+@media print, (prefers-reduced-motion: reduce) {
+  .luxo-snow, .luxo-snow-toggle { display: none !important; }
+}

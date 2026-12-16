@@ -16,8 +16,8 @@
     {%- endunless -%}
 
     <title>
-      {{ page_title }}
-      {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+      {{ page_title | escape }}
+      {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' | escape }}"{% endif -%}
       {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
       {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
     </title>
@@ -58,6 +58,7 @@
       {{ body_font_bold_italic | font_face: font_display: 'swap' }}
       {{ settings.type_header_font | font_face: font_display: 'swap' }}
 
+      {% assign scheme_classes = '' %}
       {% for scheme in settings.color_schemes -%}
         {% assign scheme_classes = scheme_classes | append: ', .color-' | append: scheme.id %}
         {% if forloop.index == 1 -%}
@@ -263,22 +264,41 @@
       Tipografía Luxo: Hanken Grotesk en todo el sitio, títulos incluidos.
       El peso 300 se mantiene porque lo usan los textos de apoyo.
     {% endcomment %}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap"
-    >
+    {{ 'hanken-grotesk-latin-wght-normal.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
 
     {{ 'base.css' | asset_url | stylesheet_tag }}
     {{ 'luxo-commerce.css' | asset_url | stylesheet_tag }}
+    {{ 'component-search.css' | asset_url | stylesheet_tag }}
+    {{ 'luxo-shopping.css' | asset_url | stylesheet_tag }}
+    <style>
+      :root {
+        --luxo-ink: {{ settings.luxo_ink }};
+        --luxo-paper: {{ settings.luxo_paper }};
+        --luxo-sale: {{ settings.luxo_sale }};
+      }
+    </style>
+    <script src="{{ 'luxo-shopping.js' | asset_url }}" defer></script>
+    {%- if request.page_type == 'product' -%}
+      {%- unless template.suffix == 'quick' -%}
+        <script type="application/ld+json">{{ product | structured_data }}</script>
+      {%- endunless -%}
+    {%- endif -%}
+    {%- if request.page_type == 'search' or template.suffix == 'quick' -%}
+      <meta name="robots" content="noindex,follow">
+    {%- endif -%}
     {%- if template.name == 'index' -%}
       {{ 'luxo-seasonal.css' | asset_url | stylesheet_tag }}
+      <style>
+        :root {
+          --luxo-seasonal-red: {{ settings.luxo_campaign_color }};
+          --luxo-seasonal-ivory: {{ settings.luxo_campaign_text }};
+        }
+      </style>
       <script src="{{ 'luxo-seasonal.js' | asset_url }}" defer></script>
     {%- endif -%}
     <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">
 
-    {%- if settings.cart_type == 'drawer' -%}
+    {%- if settings.cart_type == 'drawer' and request.page_type != 'cart' -%}
       {{ 'component-cart-drawer.css' | asset_url | stylesheet_tag }}
       {{ 'component-cart.css' | asset_url | stylesheet_tag }}
       {{ 'component-totals.css' | asset_url | stylesheet_tag }}
@@ -323,16 +343,23 @@
       {{ 'accessibility.skip_to_text' | t }}
     </a>
 
-    {%- if settings.cart_type == 'drawer' -%}
+    {%- if settings.cart_type == 'drawer' and request.page_type != 'cart' -%}
       {%- render 'cart-drawer' -%}
     {%- endif -%}
 
     {% sections 'header-group' %}
+    {% if settings.luxo_snow %}
+      {% render 'luxo-snow' %}
+    {% endif %}
 
     <main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1">
       {{ content_for_layout }}
+      {% if request.page_type == 'page' and page.handle == 'formulario-de-contacto' and template.suffix == blank %}
+        {% section 'contact-form' %}
+      {% endif %}
     </main>
 
+    {% render 'luxo-library' %}
     {% sections 'footer-group' %}
 
     <ul hidden>
@@ -389,7 +416,7 @@
       <script src="{{ 'predictive-search.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
 
-    {%- if settings.cart_type == 'drawer' -%}
+    {%- if settings.cart_type == 'drawer' and request.page_type != 'cart' -%}
       <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
   </body>

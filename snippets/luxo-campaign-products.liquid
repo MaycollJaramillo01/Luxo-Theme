@@ -1,0 +1,234 @@
+{% if use_collection_products %}
+  <div class="lb-products-wrap">
+    <div class="lb-products">
+      {% if section.settings.show_all_collection_products %}
+        {% for product in promo_collection.products %}
+          {% liquid
+            assign badge_text = blank
+            assign caption_text = product.type
+            if caption_text == blank
+              assign caption_text = section.settings.default_product_caption
+            endif
+
+            if product.available == false
+              assign badge_text = 'Agotado'
+            elsif product.compare_at_price > product.price and section.settings.show_sale_badge
+              assign badge_text = 'Oferta'
+            endif
+          %}
+
+          <div class="lb-product">
+            <div class="lb-card-image">
+              {% if badge_text != blank %}
+                <div class="lb-badge {% if badge_text == 'Oferta' %}lb-badge-sale{% endif %}">{{ badge_text }}</div>
+              {% endif %}
+
+              {% if product.featured_image != blank %}
+                {{
+                  product.featured_image
+                  | image_url: width: 900
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '375, 550, 750, 900',
+                    sizes: '(max-width: 749px) 84vw, (max-width: 989px) 50vw, 25vw',
+                    alt: product.title | escape
+                }}
+              {% else %}
+                <div class="lb-empty-image">Imagen de producto</div>
+              {% endif %}
+            </div>
+
+            <div class="lb-product-meta">
+              <div class="lb-product-info">
+                <h3 class="lb-product-title">{{ product.title }}</h3>
+                {% if caption_text != blank %}
+                  <div class="lb-caption">{{ caption_text }}</div>
+                {% endif %}
+              </div>
+
+              <div class="lb-price-wrap">
+                {% if product.compare_at_price > product.price and section.settings.show_compare_price %}
+                  <div class="lb-compare-price">{{ product.compare_at_price | money }}</div>
+                {% endif %}
+                <div class="lb-price">{{ product.price | money }}</div>
+              </div>
+            </div>
+
+            <div class="lb-product-footer">
+              {% if section.settings.product_button_label != blank %}
+                <a class="lb-btn lb-btn-primary" href="{{ product.url }}">{{ section.settings.product_button_label }}</a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        {% for product in promo_collection.products limit: section.settings.collection_products_limit %}
+          {% liquid
+            assign badge_text = blank
+            assign caption_text = product.type
+            if caption_text == blank
+              assign caption_text = section.settings.default_product_caption
+            endif
+
+            if product.available == false
+              assign badge_text = 'Agotado'
+            elsif product.compare_at_price > product.price and section.settings.show_sale_badge
+              assign badge_text = 'Oferta'
+            endif
+          %}
+
+          <div class="lb-product">
+            <div class="lb-card-image">
+              {% if badge_text != blank %}
+                <div class="lb-badge {% if badge_text == 'Oferta' %}lb-badge-sale{% endif %}">{{ badge_text }}</div>
+              {% endif %}
+
+              {% if product.featured_image != blank %}
+                {{
+                  product.featured_image
+                  | image_url: width: 900
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '375, 550, 750, 900',
+                    sizes: '(max-width: 749px) 84vw, (max-width: 989px) 50vw, 25vw',
+                    alt: product.title | escape
+                }}
+              {% else %}
+                <div class="lb-empty-image">Imagen de producto</div>
+              {% endif %}
+            </div>
+
+            <div class="lb-product-meta">
+              <div class="lb-product-info">
+                <h3 class="lb-product-title">{{ product.title }}</h3>
+                {% if caption_text != blank %}
+                  <div class="lb-caption">{{ caption_text }}</div>
+                {% endif %}
+              </div>
+
+              <div class="lb-price-wrap">
+                {% if product.compare_at_price > product.price and section.settings.show_compare_price %}
+                  <div class="lb-compare-price">{{ product.compare_at_price | money }}</div>
+                {% endif %}
+                <div class="lb-price">{{ product.price | money }}</div>
+              </div>
+            </div>
+
+            <div class="lb-product-footer">
+              {% if section.settings.product_button_label != blank %}
+                <a class="lb-btn lb-btn-primary" href="{{ product.url }}">{{ section.settings.product_button_label }}</a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+{% elsif product_blocks.size > 0 %}
+  <div class="lb-products-wrap">
+    <div class="lb-products">
+      {% for block in product_blocks %}
+        {% liquid
+          assign chosen_product = block.settings.product
+          assign card_title = block.settings.title
+          assign card_desc = block.settings.caption
+          assign card_url = block.settings.url
+          assign card_price = block.settings.price_text
+          assign card_image = block.settings.image
+          assign badge_text = block.settings.badge
+          assign compare_price = blank
+
+          if chosen_product != blank
+            if card_title == blank
+              assign card_title = chosen_product.title
+            endif
+
+            if card_url == blank
+              assign card_url = chosen_product.url
+            endif
+
+            if card_price == blank
+              assign card_price = chosen_product.price | money
+            endif
+
+            if chosen_product.compare_at_price > chosen_product.price
+              assign compare_price = chosen_product.compare_at_price | money
+            endif
+
+            if card_desc == blank
+              assign card_desc = chosen_product.type
+            endif
+
+            if card_desc == blank
+              assign card_desc = section.settings.default_product_caption
+            endif
+
+            if card_image == blank and chosen_product.featured_image != blank
+              assign card_image = chosen_product.featured_image
+            endif
+
+            if badge_text == blank
+              if chosen_product.available == false
+                assign badge_text = 'Agotado'
+              elsif chosen_product.compare_at_price > chosen_product.price and section.settings.show_sale_badge
+                assign badge_text = 'Oferta'
+              endif
+            endif
+          endif
+        %}
+
+        <div class="lb-product" {{ block.shopify_attributes }}>
+          <div class="lb-card-image">
+            {% if badge_text != blank %}
+              <div class="lb-badge {% if badge_text == 'Oferta' %}lb-badge-sale{% endif %}">{{ badge_text }}</div>
+            {% endif %}
+
+            {% if card_image != blank %}
+              {{
+                card_image
+                | image_url: width: 900
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '375, 550, 750, 900',
+                  sizes: '(max-width: 749px) 84vw, (max-width: 989px) 50vw, 25vw',
+                  alt: card_title | escape
+              }}
+            {% else %}
+              <div class="lb-empty-image">Imagen de producto</div>
+            {% endif %}
+          </div>
+
+          <div class="lb-product-meta">
+            <div class="lb-product-info">
+              {% if card_title != blank %}
+                <h3 class="lb-product-title">{{ card_title }}</h3>
+              {% endif %}
+              {% if card_desc != blank %}
+                <div class="lb-caption">{{ card_desc }}</div>
+              {% endif %}
+            </div>
+
+            <div class="lb-price-wrap">
+              {% if compare_price != blank and section.settings.show_compare_price %}
+                <div class="lb-compare-price">{{ compare_price }}</div>
+              {% endif %}
+              {% if card_price != blank %}
+                <div class="lb-price">{{ card_price }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="lb-product-footer">
+            {% if block.settings.show_button and block.settings.button_label != blank and card_url != blank %}
+              <a class="lb-btn lb-btn-primary" href="{{ card_url }}">{{ block.settings.button_label }}</a>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% else %}
+  <div class="lb-empty-products">
+    {{ section.settings.empty_products_text }}
+  </div>
+{% endif %}

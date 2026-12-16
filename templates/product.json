@@ -57,6 +57,7 @@
         "fit": {
           "type": "promise",
           "settings": {
+            "for_sizes": true,
             "title": "Talla correcta",
             "text": "Escríbenos y te ayudamos a elegir la medida antes de comprar."
           }

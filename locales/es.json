@@ -9,6 +9,38 @@
  */
 {
   "luxo": {
+    "shop": {
+      "availability": "Disponibilidad",
+      "price": "Precio",
+      "secure": "Pago seguro",
+      "tracked": "Envío con seguimiento",
+      "fit": "Ayuda con tu talla",
+      "care": "Ajuste y cuidado",
+      "shipping": "Envíos y cambios",
+      "recent": "Vistos recientemente",
+      "saved": "Favoritos",
+      "save": "Guardar en favoritos",
+      "remove": "Quitar de favoritos",
+      "compare": "Comparar modelos",
+      "empty": "Guarda productos desde su ficha para compararlos aquí.",
+      "compression": "Compresión",
+      "sizes": "Tallas",
+      "complete": "Completa tu compra",
+      "recommended": "Talla sugerida",
+      "no_match": "Consulta tus medidas con nuestro equipo antes de elegir una talla.",
+      "free": "Alcanzaste el mínimo para envío gratis.",
+      "remaining": "Cuánto falta para el envío gratis",
+      "cart": "Ver carrito",
+      "more": "Elegir opciones",
+      "unavailable": "No disponible por ahora",
+      "help": "Contáctanos",
+      "local": "Guardados en este dispositivo",
+      "failed": "No se pudo cargar este producto.",
+      "adjust": "Cambiar talla o color",
+      "reviews": "Reseñas",
+      "order": "Seguimiento de pedido",
+      "bag": "Agregar al carrito"
+    },
     "reviews": {
       "heading": "Nuestras clientas, en sus palabras",
       "intro": "Reseñas de nuestra tienda en línea y de la tienda de Chimney Rock, en Houston. Las citamos tal como se escribieron, en español o en inglés.",
@@ -35,6 +67,7 @@
       "help": "Pedir ayuda con mi talla"
     },
     "seasonal": {
+      "snow": "Efecto de nieve",
       "categories": "Compra por categoría",
       "featured": "Destacados de Navidad",
       "best_sellers": "Más vendidos",
@@ -527,7 +560,7 @@
       "remove_title": "Eliminar {{ title }}",
       "note": "Instrucciones especiales del pedido",
       "checkout": "Pagar pedido",
-      "empty": "Tu carrito esta vacío",
+      "empty": "Tu carrito está vacío",
       "cart_error": "Hubo un error al actualizar tu carrito de compra. Inténtalo de nuevo.",
       "cart_quantity_error_html": "Solo puedes agregar {{ quantity }} de este artículo a tu carrito.",
       "headings": {

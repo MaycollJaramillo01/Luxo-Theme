@@ -228,20 +228,25 @@
       </nav>
 
       <div class="luxo-header__tools">
+        {%- if settings.predictive_search_enabled and request.page_type != 'search' -%}
+          {% render 'header-search', input_id: 'LuxoHeaderSearch' %}
+        {%- else -%}
         <a class="luxo-header__tool" href="{{ routes.search_url }}" aria-label="{{ 'luxo.nav.search' | t }}">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
         </a>
+        {%- endif -%}
         {%- if shop.customer_accounts_enabled -%}
           <a class="luxo-header__tool luxo-header__account" href="{{ routes.account_url }}" aria-label="{{ 'luxo.nav.account' | t }}">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c.8-4.2 3.1-6.2 7-6.2s6.2 2 7 6.2"/></svg>
           </a>
         {%- endif -%}
+        {% if settings.luxo_library %}
+          <button hidden class="luxo-header__tool" type="button" data-library="saved" aria-label="{{ 'luxo.shop.saved' | t }}">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21 3.4 12.2C-2 5.7 6.5 0 12 6.6 17.5 0 26 5.7 20.6 12.2Z"/></svg>
+          </button>
+        {% endif %}
         <a class="luxo-header__tool" href="{{ routes.cart_url }}" id="cart-icon-bubble" aria-label="{{ 'luxo.nav.bag' | t }}">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 8h12l-1 13H7L6 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
-          {%- if cart != empty -%}
-            <span class="luxo-header__count" aria-hidden="true">{{ cart.item_count }}</span>
-            <span class="visually-hidden">{{ 'sections.header.cart_count' | t: count: cart.item_count }}</span>
-          {%- endif -%}
+          {% render 'luxo-bag-icon' %}
         </a>
       </div>
     </div>

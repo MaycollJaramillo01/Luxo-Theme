@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "luxo-theme-dev",
+      "runtimeExecutable": "shopify",
+      "runtimeArgs": ["theme", "dev", "--store", "luxoboutique7.myshopify.com", "--port", "9292"],
+      "port": 9292
+    }
+  ]
+}

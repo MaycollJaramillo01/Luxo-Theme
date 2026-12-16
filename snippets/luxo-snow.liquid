@@ -1,0 +1,10 @@
+{{ 'luxo-snow.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'luxo-snow.js' | asset_url }}" defer></script>
+<button class="luxo-snow-toggle" type="button" aria-label="{{ 'luxo.seasonal.snow' | t | escape }}" title="{{ 'luxo.seasonal.snow' | t | escape }}" hidden>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3"/>
+    <path transform="rotate(60 12 12)" d="M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3"/>
+    <path transform="rotate(120 12 12)" d="M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3"/>
+  </svg>
+</button>
+<div class="luxo-snow" aria-hidden="true" hidden></div>

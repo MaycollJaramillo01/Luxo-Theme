@@ -161,7 +161,7 @@
           "type": "nav_item",
           "settings": {
             "label": "OFERTAS",
-            "link": "shopify://collections/compra-una-faja-y-recibe-30-off-en-la-segunda-faja",
+            "link": "shopify://collections/promos",
             "featured": false
           }
         },

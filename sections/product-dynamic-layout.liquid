@@ -5,10 +5,7 @@
   ✅ Liquid válido + SCHEMA agregado
 {% endcomment %}
 
-<script src="https://cdn.tailwindcss.com" defer></script>
-<script>
-  tailwind.config = { content: [] }
-</script>
+{{ 'luxo-dynamic-layout.css' | asset_url | stylesheet_tag }}
 
 <style>
   .product-media { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
@@ -63,8 +60,8 @@
 
         <div class="flex items-center gap-3">
           <span id="product-price" class="text-4xl font-bold">{{ product.selected_or_first_available_variant.price | money }}</span>
-          {% if product.selected_or_first_available_variant.compare_at_price %}
-            <span id="compare-price" class="text-xl text-gray-400 line-through">{{ product.selected_or_first_available_variant.compare_at_price | money }}</span>
+          {% if product != blank %}
+            <span {% unless product.selected_or_first_available_variant.compare_at_price > product.selected_or_first_available_variant.price %}style="display:none"{% endunless %} id="compare-price" class="text-xl text-gray-400 line-through">{{ product.selected_or_first_available_variant.compare_at_price | money }}</span>
           {% endif %}
         </div>
 
@@ -73,33 +70,33 @@
           <input type="hidden" name="id" id="variant-id" value="{{ product.selected_or_first_available_variant.id }}">
 
           <!-- OPCIÓN 1 -->
-          {% if product.options[0] %}
+          {% unless product.has_only_default_variant %}
             <div>
-              <p class="font-medium text-sm mb-4">{{ product.options[0].name }}</p>
+              <p class="font-medium text-sm mb-4">{{ product.options_with_values[0].name }}</p>
               <div class="flex flex-wrap gap-3" id="option-group-0">
-                {% for value in product.options[0].values %}
+                {% for value in product.options_with_values[0].values %}
                   <button type="button"
-                          data-value="{{ value }}"
+                          data-value="{{ value | escape }}"
                           data-index="0"
                           class="option-btn border border-gray-300 px-6 py-3 rounded-2xl text-sm font-medium">
-                    {{ value }}
+                    {{ value | escape }}
                   </button>
                 {% endfor %}
               </div>
             </div>
-          {% endif %}
+          {% endunless %}
 
           <!-- OPCIÓN 2 -->
-          {% if product.options[1] %}
+          {% if product.options_with_values[1] %}
             <div>
-              <p class="font-medium text-sm mb-4">{{ product.options[1].name }}</p>
+              <p class="font-medium text-sm mb-4">{{ product.options_with_values[1].name }}</p>
               <div class="grid grid-cols-7 gap-2 text-center text-sm" id="option-group-1">
-                {% for value in product.options[1].values %}
+                {% for value in product.options_with_values[1].values %}
                   <button type="button"
-                          data-value="{{ value }}"
+                          data-value="{{ value | escape }}"
                           data-index="1"
                           class="option-btn border border-gray-300 py-3 rounded-2xl font-medium">
-                    {{ value }}
+                    {{ value | escape }}
                   </button>
                 {% endfor %}
               </div>
@@ -116,7 +113,7 @@
             
             <button type="submit" id="add-button" 
                     class="flex-1 bg-black hover:bg-gray-900 text-white font-semibold text-lg py-4 rounded-3xl transition-all">
-              ADD TO BAG
+              {{ 'products.product.add_to_cart' | t }}
             </button>
           </div>
 
@@ -134,7 +131,9 @@
 </section>
 
 <script>
+  (() => {
   const product = {{ product | json }};
+  if (!product) return;
   let selectedOptions = {};
 
   function updateVariant() {
@@ -143,20 +142,25 @@
              (!selectedOptions[1] || v.option2 === selectedOptions[1]);
     });
 
+    if (!variant) {
+      document.getElementById('add-button').disabled = true;
+      document.getElementById('add-button').textContent = {{ 'products.product.unavailable' | t | json }};
+      return;
+    }
     if (variant) {
       document.getElementById('variant-id').value = variant.id;
 
       const priceEl = document.getElementById('product-price');
       priceEl.textContent = new Intl.NumberFormat('{{ request.locale.iso_code }}', {
         style: 'currency',
-        currency: '{{ shop.currency }}'
+        currency: '{{ cart.currency.iso_code }}'
       }).format(variant.price / 100);
 
       const compareEl = document.getElementById('compare-price');
       if (variant.compare_at_price && variant.compare_at_price > variant.price) {
         compareEl.textContent = new Intl.NumberFormat('{{ request.locale.iso_code }}', {
           style: 'currency',
-          currency: '{{ shop.currency }}'
+          currency: '{{ cart.currency.iso_code }}'
         }).format(variant.compare_at_price / 100);
         compareEl.style.display = 'inline';
       } else if (compareEl) {
@@ -166,22 +170,22 @@
       const btn = document.getElementById('add-button');
       if (variant.available) {
         btn.disabled = false;
-        btn.textContent = 'ADD TO BAG';
+        btn.textContent = {{ 'products.product.add_to_cart' | t | json }};
       } else {
         btn.disabled = true;
-        btn.textContent = 'AGOTADO';
+        btn.textContent = {{ 'products.product.sold_out' | t | json }};
       }
     }
   }
 
-  function changeQty(amount) {
+  window.changeQty = function(amount) {
     const qtyInput = document.getElementById('quantity');
     let qty = parseInt(qtyInput.value) || 1;
     qtyInput.value = Math.max(1, qty + amount);
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    const defaultVariant = product.selected_or_first_available_variant;
+  const defaultVariant = {{ product.selected_or_first_available_variant | json }};
+    if (!defaultVariant) return;
 
     if (defaultVariant.option1) {
       selectedOptions[0] = defaultVariant.option1;
@@ -207,7 +211,7 @@
     });
 
     updateVariant();
-  });
+  })();
 </script>
 
 {% schema %}

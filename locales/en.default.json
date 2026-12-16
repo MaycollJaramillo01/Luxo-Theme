@@ -1,5 +1,37 @@
 {
   "luxo": {
+    "shop": {
+      "availability": "Availability",
+      "price": "Price",
+      "secure": "Secure payment",
+      "tracked": "Tracked shipping",
+      "fit": "Size advice",
+      "care": "Fit and care",
+      "shipping": "Shipping and returns",
+      "recent": "Recently viewed",
+      "saved": "Favorites",
+      "save": "Save to favorites",
+      "remove": "Remove from favorites",
+      "compare": "Compare styles",
+      "empty": "Save products from their product page to compare them here.",
+      "compression": "Compression",
+      "sizes": "Sizes",
+      "complete": "Complete your order",
+      "recommended": "Suggested size",
+      "no_match": "Check your measurements with our team before choosing a size.",
+      "free": "You have reached the free shipping threshold.",
+      "remaining": "Amount left for free shipping",
+      "cart": "View cart",
+      "more": "Choose options",
+      "unavailable": "Currently unavailable",
+      "help": "Contact us",
+      "local": "Saved on this device",
+      "failed": "Could not load this product.",
+      "adjust": "Change size or color",
+      "reviews": "Reviews",
+      "order": "Order tracking",
+      "bag": "Add to bag"
+    },
     "reviews": {
       "heading": "Our clients, in their own words",
       "intro": "Reviews from our online store and our Chimney Rock store in Houston, quoted as written, in Spanish or English.",
@@ -26,6 +58,7 @@
       "help": "Get help with sizing"
     },
     "seasonal": {
+      "snow": "Snow effect",
       "categories": "Shop by Category",
       "featured": "Holiday Featured Items",
       "best_sellers": "Best Sellers",

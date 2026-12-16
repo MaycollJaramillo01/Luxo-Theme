@@ -1,0 +1,7 @@
+{% if settings.luxo_library %}
+  <div class="luxo-tools" data-viewed="{{ item.handle }}">
+    <button hidden type="button" data-save="{{ item.handle }}" aria-pressed="false"
+      data-save-text="{{ 'luxo.shop.save' | t | escape }}" data-remove-text="{{ 'luxo.shop.remove' | t | escape }}"></button>
+    <button hidden type="button" data-library="saved">{{ 'luxo.shop.compare' | t }}</button>
+  </div>
+{% endif %}

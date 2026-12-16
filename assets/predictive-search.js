@@ -240,7 +240,7 @@ class PredictiveSearch extends SearchForm {
 
   getResultsMaxHeight() {
     this.resultsMaxHeight =
-      window.innerHeight - document.querySelector('.section-header')?.getBoundingClientRect().bottom;
+      window.innerHeight - (document.querySelector('.section-header, .luxo-header-section')?.getBoundingClientRect().bottom || 0);
     return this.resultsMaxHeight;
   }
 

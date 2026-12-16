@@ -29,8 +29,19 @@
   {%- assign variant_images = product.images | where: 'attached_to_variant?', true | map: 'src' -%}
   {%- assign product_form_id = 'product-form-' | append: section.id -%}
 
-  <nav class="luxo-pdp__breadcrumb luxo-container luxo-container--wide" aria-label="Ruta de navegación">
-    <a href="{{ routes.root_url }}">Inicio</a>
+  {%- liquid
+    assign has_sizes = false
+    for option in product.options_with_values
+      assign name = option.name | handleize
+      if name == 'talla' or name == 'size' or name == 'tamano'
+        assign has_sizes = true
+        break
+      endif
+    endfor
+  -%}
+
+  <nav class="luxo-pdp__breadcrumb luxo-container luxo-container--wide" aria-label="{{ 'luxo.nav.primary' | t }}">
+    <a href="{{ routes.root_url }}">{{ 'luxo.nav.home' | t }}</a>
     <span aria-hidden="true">/</span>
     {%- if product.collections.first != blank -%}
       <a href="{{ product.collections.first.url }}">{{ product.collections.first.title | escape }}</a>
@@ -44,16 +55,21 @@
       {% render 'product-media-gallery', variant_images: variant_images %}
     </div>
 
-    <section id="ProductInfo-{{ section.id }}" class="luxo-pdp__info">
+    <section id="ProductInfo-{{ section.id }}" class="luxo-pdp__info" {% unless section.settings.enable_sticky_info %}data-static{% endunless %}>
       <div class="luxo-pdp__eyebrow">
         {{ product.type | default: product.collections.first.title | default: 'LUXO' | escape }}
       </div>
       <h1 class="luxo-pdp__title">{{ product.title | escape }}</h1>
 
       {%- if product.metafields.reviews.rating.value != blank -%}
-        <div class="luxo-pdp__rating" aria-label="{{ product.metafields.reviews.rating.value }} de {{ product.metafields.reviews.rating.value.scale_max }} estrellas">
-          <span aria-hidden="true">★★★★★</span>
-          {%- if product.metafields.reviews.rating_count != blank -%}<small>{{ product.metafields.reviews.rating_count }}</small>{%- endif -%}
+        {%- assign score = product.metafields.reviews.rating.value -%}
+        {%- assign percent = score.rating | times: 100.0 | divided_by: score.scale_max | at_most: 100 | at_least: 0 -%}
+        <div class="luxo-pdp__rating">
+          <span class="luxo-stars" aria-hidden="true" style="--fill: {{ percent }}%">★★★★★</span>
+          <span>{{ score.rating | round: 2 }} / {{ score.scale_max | round: 2 }}</span>
+          {%- if product.metafields.reviews.rating_count != blank -%}
+            <small>({{ product.metafields.reviews.rating_count }} {{ 'luxo.shop.reviews' | t | downcase }})</small>
+          {%- endif -%}
         </div>
       {%- endif -%}
 
@@ -71,6 +87,7 @@
             {%- when '@app' -%}
               <div class="luxo-pdp__app">{% render block %}</div>
             {%- when 'variant_picker' -%}
+              {% render 'luxo-product-fit', item: product, uid: section.id %}
               {% render 'product-variant-picker', product: product, block: block, product_form_id: product_form_id %}
             {%- when 'quantity_selector' -%}
               {%- comment -%}
@@ -83,9 +100,9 @@
                 class="product-form__input product-form__quantity"
                 {{ block.shopify_attributes }}
               >
-                <label class="form__label" for="Quantity-{{ section.id }}">Cantidad</label>
+                <label class="form__label" for="Quantity-{{ section.id }}">{{ 'products.product.quantity.label' | t }}</label>
                 <quantity-input class="quantity" data-url="{{ product.url }}" data-section="{{ section.id }}">
-                  <button class="quantity__button" name="minus" type="button" aria-label="Reducir cantidad">
+                  <button class="quantity__button" name="minus" type="button" aria-label="{{ 'products.product.quantity.decrease' | t: product: product.title | escape }}">
                     <span aria-hidden="true">−</span>
                   </button>
                   <input
@@ -93,12 +110,18 @@
                     type="number"
                     name="quantity"
                     id="Quantity-{{ section.id }}"
+                    data-cart-quantity="{{ cart | item_count_for_variant: product.selected_or_first_available_variant.id }}"
+                    data-min="{{ product.selected_or_first_available_variant.quantity_rule.min }}"
+                    {% if product.selected_or_first_available_variant.quantity_rule.max != null %}
+                      data-max="{{ product.selected_or_first_available_variant.quantity_rule.max }}"
+                      max="{{ product.selected_or_first_available_variant.quantity_rule.max }}"
+                    {% endif %}
                     min="{{ product.selected_or_first_available_variant.quantity_rule.min }}"
                     step="{{ product.selected_or_first_available_variant.quantity_rule.increment }}"
                     value="{{ product.selected_or_first_available_variant.quantity_rule.min }}"
                     form="{{ product_form_id }}"
                   >
-                  <button class="quantity__button" name="plus" type="button" aria-label="Aumentar cantidad">
+                  <button class="quantity__button" name="plus" type="button" aria-label="{{ 'products.product.quantity.increase' | t: product: product.title | escape }}">
                     <span aria-hidden="true">+</span>
                   </button>
                 </quantity-input>
@@ -115,30 +138,45 @@
         {%- endfor -%}
       </div>
 
-      <div class="luxo-pdp__assurance" aria-label="Beneficios de compra">
-        <span><b aria-hidden="true">✓</b> Pago seguro</span>
-        <span><b aria-hidden="true">✓</b> Envío rastreable</span>
-        <span><b aria-hidden="true">✓</b> Ayuda con tu talla</span>
+      {% render 'luxo-product-tools', item: product %}
+      <div class="luxo-pdp__assurance">
+        <span><b aria-hidden="true">✓</b> {{ 'luxo.shop.secure' | t }}</span>
+        {% unless product.gift_card? %}<span><b aria-hidden="true">✓</b> {{ 'luxo.shop.tracked' | t }}</span>{% endunless %}
+        {% if has_sizes %}<span><b aria-hidden="true">✓</b> {{ 'luxo.shop.fit' | t }}</span>{% endif %}
       </div>
 
       <div class="luxo-pdp__details">
         {%- if product.description != blank -%}
           <details open>
-            <summary>Descripción <span aria-hidden="true">+</span></summary>
+            <summary>{{ 'products.product.description' | t }} <span aria-hidden="true">+</span></summary>
             <div class="rte">{{ product.description }}</div>
           </details>
         {%- endif -%}
+        {% if has_sizes %}
         <details>
-          <summary>Ajuste y cuidado <span aria-hidden="true">+</span></summary>
+          <summary>{{ 'luxo.shop.care' | t }} <span aria-hidden="true">+</span></summary>
           <div class="rte">{{ section.settings.fit_and_care }}</div>
         </details>
+        {% endif %}
+        {% unless product.gift_card? %}
         <details>
-          <summary>Envíos y cambios <span aria-hidden="true">+</span></summary>
+          <summary>{{ 'luxo.shop.shipping' | t }} <span aria-hidden="true">+</span></summary>
           <div class="rte">{{ section.settings.shipping }}</div>
         </details>
+        {% endunless %}
       </div>
     </section>
   </div>
+  {% if section.settings.image_zoom == 'lightbox' %}
+    {% render 'product-media-modal', variant_images: variant_images %}
+  {% endif %}
+  {% if settings.luxo_mobile_purchase and template.suffix != 'quick' %}
+    <luxo-mobile-buy hidden class="quick-add-hidden">
+      <button type="button" class="button" data-add-label="{{ 'products.product.add_to_cart' | t | escape }}">
+        <span></span>
+      </button>
+    </luxo-mobile-buy>
+  {% endif %}
 </product-info>
 
 {% schema %}

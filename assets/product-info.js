@@ -143,7 +143,7 @@ if (!customElements.get('product-info')) {
       }
 
       buildRequestUrlWithParams(url, optionValues, shouldFetchFullPage = false) {
-        const params = [];
+        const params = this.dataset.quickView ? ['view=quick'] : [];
 
         !shouldFetchFullPage && params.push(`section_id=${this.sectionId}`);
 
@@ -339,7 +339,7 @@ if (!customElements.get('product-info')) {
         const currentVariantId = this.productForm?.variantIdInput?.value;
         if (!currentVariantId) return;
 
-        this.querySelector('.quantity__rules-cart .loading__spinner').classList.remove('hidden');
+        this.querySelector('.quantity__rules-cart .loading__spinner')?.classList.remove('hidden');
         return fetch(`${this.dataset.url}?variant=${currentVariantId}&section_id=${this.dataset.section}`)
           .then((response) => response.text())
           .then((responseText) => {
@@ -347,13 +347,11 @@ if (!customElements.get('product-info')) {
             this.updateQuantityRules(this.dataset.section, html);
           })
           .catch((e) => console.error(e))
-          .finally(() => this.querySelector('.quantity__rules-cart .loading__spinner').classList.add('hidden'));
+          .finally(() => this.querySelector('.quantity__rules-cart .loading__spinner')?.classList.add('hidden'));
       }
 
       updateQuantityRules(sectionId, html) {
         if (!this.quantityInput) return;
-        this.setQuantityBoundries();
-
         const quantityFormUpdated = html.getElementById(`Quantity-Form-${sectionId}`);
         // Si la seccion no declara el contenedor, salir en vez de lanzar: la
         // excepcion abortaba handleUpdateProductInfo y dejaba el boton de
@@ -392,6 +390,7 @@ if (!customElements.get('product-info')) {
             }
           }
         }
+        this.setQuantityBoundries();
       }
 
       get productForm() {

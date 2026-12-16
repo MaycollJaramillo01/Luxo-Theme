@@ -2,10 +2,24 @@
   {
     "name": "theme_info",
     "theme_name": "Luxo_theme",
-    "theme_version": "1.0.1",
+    "theme_version": "1.1.2",
     "theme_author": "Shopify",
     "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
     "theme_support_url": "https://support.shopify.com/"
+  },
+  {
+    "name": "Luxo",
+    "settings": [
+      { "type": "color", "id": "luxo_ink", "label": "Texto y botones", "default": "#171513" },
+      { "type": "color", "id": "luxo_paper", "label": "Fondo", "default": "#fbfaf8" },
+      { "type": "color", "id": "luxo_sale", "label": "Ofertas", "default": "#ab5236" },
+      { "type": "color", "id": "luxo_campaign_color", "label": "Color de campaña", "default": "#6a1228" },
+      { "type": "color", "id": "luxo_campaign_text", "label": "Texto de campaña", "default": "#fbf7f3" },
+      { "type": "checkbox", "id": "luxo_snow", "label": "Nieve suave en la tienda", "info": "Se puede apagar desde el copo del anuncio superior. Respeta la preferencia de movimiento reducido.", "default": true },
+      { "type": "checkbox", "id": "luxo_mobile_purchase", "label": "Compra fija en móvil", "default": true },
+      { "type": "checkbox", "id": "luxo_library", "label": "Favoritos, comparación y vistos recientes", "default": true },
+      { "type": "number", "id": "luxo_free_usd", "label": "Envío gratis en EE. UU. (USD)", "info": "0 desactiva la barra. Debe coincidir con la tarifa configurada en Shopify.", "default": 0 }
+    ]
   },
   {
     "name": "t:settings_schema.logo.name",

@@ -3,6 +3,7 @@
   if cross_sell_collection == blank
     assign cross_sell_collection = settings.cart_drawer_collection
   endif
+  assign cross_sell_collection = cart.items.first.product.metafields.custom.complementary_collection.value | default: cross_sell_collection
   assign cart_product_ids = cart.items | map: 'product_id'
 -%}
 
@@ -22,7 +23,7 @@
         {%- assign products_rendered = 0 -%}
         {%- for product in cross_sell_collection.products -%}
           {%- unless cart_product_ids contains product.id -%}
-            {%- if products_rendered < section.settings.products_to_show -%}
+            {%- if product.available and products_rendered < section.settings.products_to_show -%}
               {%- assign products_rendered = products_rendered | plus: 1 -%}
               <li>{% render 'luxo-product-card', product: product %}</li>
             {%- endif -%}

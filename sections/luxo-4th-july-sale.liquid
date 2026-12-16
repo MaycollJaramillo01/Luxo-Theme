@@ -1,3 +1,7 @@
+{%- liquid
+  assign hero = section.blocks | where: 'type', 'hero' | first
+  assign closing = section.blocks | where: 'type', 'closing' | first
+-%}
 {% comment %}
   Luxo — Landing 4 de Julio PRO · Hero responsive + grid editorial de productos
   ------------------------------------------------------------------------
@@ -22,9 +26,6 @@
 {%- assign sid = 'Luxo4Jul-' | append: section.id -%}
 {%- assign benefit_blocks = section.blocks | where: 'type', 'benefit' -%}
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 
 <div
   id="{{ sid }}"
@@ -45,19 +46,19 @@
     --j4-maxw: {{ section.settings.container_width }}px;
     --j4-ratio: {{ section.settings.card_ratio }};
     --j4-fit: {{ section.settings.image_fit }};
-    --hero-minh-d: {{ section.settings.hero_min_height_desktop }}px;
-    --hero-minh-m: {{ section.settings.hero_min_height_mobile }}px;
-    --hero-overlay: {{ section.settings.hero_overlay | divided_by: 100.0 }};
-    --hero-desktop-position: {{ section.settings.hero_desktop_position }};
-    --hero-mobile-position: {{ section.settings.hero_mobile_position }};
+    --hero-minh-d: {{ hero.settings.hero_min_height_desktop | default: 620 }}px;
+    --hero-minh-m: {{ hero.settings.hero_min_height_mobile | default: 760 }}px;
+    --hero-overlay: {{ hero.settings.hero_overlay | divided_by: 100.0 }};
+    --hero-desktop-position: {{ hero.settings.hero_desktop_position | default: 'center center' }};
+    --hero-mobile-position: {{ hero.settings.hero_mobile_position | default: 'center center' }};
   "
 >
 
   {%- comment -%} ── ZONA 1 · HERO RESPONSIVE SIN TEXTO ── {%- endcomment -%}
-  {%- if section.settings.show_hero -%}
+  {%- if hero.settings.show_hero -%}
     {%- liquid
-      assign hero_desktop = section.settings.hero_image
-      assign hero_mobile = section.settings.hero_image_mobile
+      assign hero_desktop = hero.settings.hero_image
+      assign hero_mobile = hero.settings.hero_image_mobile
       if hero_mobile == blank
         assign hero_mobile = hero_desktop
       endif
@@ -66,9 +67,9 @@
       endif
     -%}
 
-    <section class="j4__hero" style="--hero-bg: {{ section.settings.hero_bg_color }};">
-      {%- if section.settings.hero_link != blank -%}
-        <a class="j4__hero__link" href="{{ section.settings.hero_link }}" aria-label="{{ section.settings.hero_link_label | escape }}">
+    <section class="j4__hero" {{ hero.shopify_attributes }} style="--hero-bg: {{ hero.settings.hero_bg_color | default: '#f1f1f1' }};">
+      {%- if hero.settings.hero_link != blank -%}
+        <a class="j4__hero__link" href="{{ hero.settings.hero_link }}" aria-label="{{ hero.settings.hero_link_label | escape }}">
       {%- endif -%}
 
       {%- if hero_desktop != blank -%}
@@ -95,7 +96,7 @@
               class: 'j4__hero__img',
               sizes: '100vw',
               widths: '900,1200,1600,2000,2400,2600',
-              alt: section.settings.hero_alt
+              alt: hero.settings.hero_alt
           }}
         </picture>
       {%- else -%}
@@ -106,11 +107,11 @@
         </div>
       {%- endif -%}
 
-      {%- if section.settings.hero_overlay > 0 -%}
+      {%- if hero.settings.hero_overlay > 0 -%}
         <span class="j4__hero__overlay" aria-hidden="true"></span>
       {%- endif -%}
 
-      {%- if section.settings.hero_link != blank -%}
+      {%- if hero.settings.hero_link != blank -%}
         </a>
       {%- endif -%}
     </section>
@@ -384,7 +385,7 @@
                   {%- endif -%}
 
                   {%- if section.settings.show_atc -%}
-                    <form class="j4__pform" method="post" action="/cart/add" data-product-form>
+                    <form class="j4__pform" method="post" action="{{ routes.cart_add_url }}" data-product-form>
                       <input type="hidden" name="id" value="{{ cv.id }}" data-variant-input>
                       <button
                         type="submit"
@@ -480,21 +481,7 @@
     </section>
   {%- endif -%}
 
-  {%- comment -%} ── ZONA 5 · CTA FINAL ── {%- endcomment -%}
-  {%- if section.settings.show_final_cta -%}
-    <section class="j4__final" style="--final-bg: {{ section.settings.final_bg }}; --final-text: {{ section.settings.final_text }};">
-      <div class="j4__container j4__final__inner j4-reveal">
-        {%- if section.settings.final_eyebrow != blank -%}<p class="j4__final__eyebrow">{{ section.settings.final_eyebrow }}</p>{%- endif -%}
-        {%- if section.settings.final_heading != blank -%}<h2 class="j4__final__heading">{{ section.settings.final_heading }}</h2>{%- endif -%}
-        {%- if section.settings.final_sub != blank -%}<p class="j4__final__sub">{{ section.settings.final_sub }}</p>{%- endif -%}
-        {%- if section.settings.final_cta_label != blank -%}
-          <div class="j4__final__btns">
-            <a href="{{ section.settings.final_cta_url | default: '#j4-coleccion' }}" class="j4__btn j4__btn--white">{{ section.settings.final_cta_label }}</a>
-          </div>
-        {%- endif -%}
-      </div>
-    </section>
-  {%- endif -%}
+  {% render 'luxo-july-final', closing: closing %}
 
 </div>
 
@@ -825,26 +812,11 @@
   "tag": "section",
   "class": "section-luxo-4julio-pro",
   "settings": [
-    { "type": "header", "content": "Hero sin texto" },
-    { "type": "checkbox", "id": "show_hero", "label": "Mostrar hero", "default": true },
-    { "type": "image_picker", "id": "hero_image", "label": "Imagen hero desktop" },
-    { "type": "image_picker", "id": "hero_image_mobile", "label": "Imagen hero mobile" },
-    { "type": "text", "id": "hero_alt", "label": "Texto alternativo de imagen", "default": "Promoción Luxo Boutique 4 de Julio" },
-    { "type": "url", "id": "hero_link", "label": "Enlace del hero" },
-    { "type": "text", "id": "hero_link_label", "label": "Etiqueta accesible del enlace", "default": "Comprar promoción de 4 de Julio" },
-    { "type": "color", "id": "hero_bg_color", "label": "Color de fondo si no hay imagen", "default": "#f1f1f1" },
-    { "type": "range", "id": "hero_overlay", "label": "Oscurecer imagen", "min": 0, "max": 55, "step": 5, "unit": "%", "default": 0 },
-    { "type": "range", "id": "hero_min_height_desktop", "label": "Alto desktop", "min": 360, "max": 900, "step": 20, "unit": "px", "default": 620 },
-    { "type": "range", "id": "hero_min_height_mobile", "label": "Alto mobile", "min": 420, "max": 980, "step": 20, "unit": "px", "default": 760 },
-    { "type": "select", "id": "hero_desktop_position", "label": "Posición imagen desktop", "options": [ { "value": "center center", "label": "Centro" }, { "value": "left center", "label": "Izquierda" }, { "value": "right center", "label": "Derecha" }, { "value": "center top", "label": "Arriba" }, { "value": "center bottom", "label": "Abajo" } ], "default": "center center" },
-    { "type": "select", "id": "hero_mobile_position", "label": "Posición imagen mobile", "options": [ { "value": "center center", "label": "Centro" }, { "value": "left center", "label": "Izquierda" }, { "value": "right center", "label": "Derecha" }, { "value": "center top", "label": "Arriba" }, { "value": "center bottom", "label": "Abajo" } ], "default": "center center" },
-
     { "type": "header", "content": "Barra promocional" },
     { "type": "checkbox", "id": "show_promo_bar", "label": "Mostrar barra", "default": true },
     { "type": "text", "id": "promo_text", "label": "Texto", "default": "4 de Julio en Luxo · 25% OFF en tus favoritos · Celebra todo el mes con estilo" },
     { "type": "color", "id": "promo_bg", "label": "Fondo barra", "default": "#8E2424" },
     { "type": "color", "id": "promo_color", "label": "Texto barra", "default": "#ffffff" },
-
     { "type": "header", "content": "Colección 4 de Julio" },
     { "type": "collection", "id": "collection", "label": "Colección a mostrar", "info": "Se mostrarán los productos de una sola colección." },
     { "type": "text", "id": "collections_eyebrow", "label": "Eyebrow", "default": "Especial 4 de Julio" },
@@ -854,7 +826,6 @@
     { "type": "range", "id": "max_products", "label": "Máximo de productos", "min": 3, "max": 36, "step": 1, "default": 12 },
     { "type": "checkbox", "id": "show_view_all", "label": "Mostrar botón Ver toda la colección", "default": true },
     { "type": "text", "id": "view_all_label", "label": "Texto del botón", "default": "Ver toda la promoción" },
-
     { "type": "header", "content": "Grid y tarjetas" },
     { "type": "select", "id": "grid_style", "label": "Diseño de grid", "options": [ { "value": "editorial", "label": "Editorial moderno" }, { "value": "uniform", "label": "Uniforme clásico" } ], "default": "editorial" },
     { "type": "range", "id": "columns_desktop", "label": "Columnas escritorio si grid uniforme", "min": 2, "max": 5, "step": 1, "default": 4 },
@@ -871,20 +842,8 @@
     { "type": "text", "id": "badge_new", "label": "Texto badge nuevo", "default": "Nuevo" },
     { "type": "text", "id": "badge_sale", "label": "Texto badge oferta", "default": "Oferta" },
     { "type": "text", "id": "badge_soldout", "label": "Texto agotado", "default": "Agotado" },
-
     { "type": "header", "content": "Beneficios" },
     { "type": "checkbox", "id": "show_benefits", "label": "Mostrar beneficios", "default": true },
-
-    { "type": "header", "content": "CTA final" },
-    { "type": "checkbox", "id": "show_final_cta", "label": "Mostrar CTA final", "default": true },
-    { "type": "color", "id": "final_bg", "label": "Fondo", "default": "#1B263B" },
-    { "type": "color", "id": "final_text", "label": "Texto", "default": "#ffffff" },
-    { "type": "text", "id": "final_eyebrow", "label": "Eyebrow", "default": "Independence Sale" },
-    { "type": "text", "id": "final_heading", "label": "Título", "default": "Tu momento Luxo empieza hoy" },
-    { "type": "textarea", "id": "final_sub", "label": "Subtítulo", "default": "Compra tus favoritos antes de que se agoten las tallas y colores más buscados de la temporada." },
-    { "type": "text", "id": "final_cta_label", "label": "Botón · texto", "default": "Comprar la promoción" },
-    { "type": "url", "id": "final_cta_url", "label": "Botón · enlace" },
-
     { "type": "header", "content": "Colores" },
     { "type": "color", "id": "bg_color", "label": "Fondo sección", "default": "#FAF8F4" },
     { "type": "color", "id": "surface_color", "label": "Fondo tarjetas", "default": "#ffffff" },
@@ -894,13 +853,46 @@
     { "type": "color", "id": "navy_color", "label": "Azul marino", "default": "#1B263B" },
     { "type": "color", "id": "gold_color", "label": "Arena", "default": "#E7BE95" },
     { "type": "color", "id": "cream_color", "label": "Crema", "default": "#FAF8F4" },
-
     { "type": "header", "content": "Espaciado" },
     { "type": "range", "id": "container_width", "label": "Ancho máximo", "min": 1000, "max": 1800, "step": 20, "unit": "px", "default": 1380 },
     { "type": "range", "id": "padding_top", "label": "Padding superior", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 88 },
     { "type": "range", "id": "padding_bottom", "label": "Padding inferior", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 88 }
   ],
   "blocks": [
+    {
+      "type": "hero",
+      "name": "Portada",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_hero", "label": "Mostrar hero", "default": true },
+        { "type": "image_picker", "id": "hero_image", "label": "Imagen hero desktop" },
+        { "type": "image_picker", "id": "hero_image_mobile", "label": "Imagen hero mobile" },
+        { "type": "text", "id": "hero_alt", "label": "Texto alternativo de imagen", "default": "Promoción Luxo Boutique 4 de Julio" },
+        { "type": "url", "id": "hero_link", "label": "Enlace del hero" },
+        { "type": "text", "id": "hero_link_label", "label": "Etiqueta accesible del enlace", "default": "Comprar promoción de 4 de Julio" },
+        { "type": "color", "id": "hero_bg_color", "label": "Color de fondo si no hay imagen", "default": "#f1f1f1" },
+        { "type": "range", "id": "hero_overlay", "label": "Oscurecer imagen", "min": 0, "max": 55, "step": 5, "unit": "%", "default": 0 },
+        { "type": "range", "id": "hero_min_height_desktop", "label": "Alto desktop", "min": 360, "max": 900, "step": 20, "unit": "px", "default": 620 },
+        { "type": "range", "id": "hero_min_height_mobile", "label": "Alto mobile", "min": 420, "max": 980, "step": 20, "unit": "px", "default": 760 },
+        { "type": "select", "id": "hero_desktop_position", "label": "Posición imagen desktop", "options": [ { "value": "center center", "label": "Centro" }, { "value": "left center", "label": "Izquierda" }, { "value": "right center", "label": "Derecha" }, { "value": "center top", "label": "Arriba" }, { "value": "center bottom", "label": "Abajo" } ], "default": "center center" },
+        { "type": "select", "id": "hero_mobile_position", "label": "Posición imagen mobile", "options": [ { "value": "center center", "label": "Centro" }, { "value": "left center", "label": "Izquierda" }, { "value": "right center", "label": "Derecha" }, { "value": "center top", "label": "Arriba" }, { "value": "center bottom", "label": "Abajo" } ], "default": "center center" }
+      ]
+    },
+    {
+      "type": "closing",
+      "name": "Cierre",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_final_cta", "label": "Mostrar CTA final", "default": true },
+        { "type": "color", "id": "final_bg", "label": "Fondo", "default": "#1B263B" },
+        { "type": "color", "id": "final_text", "label": "Texto", "default": "#ffffff" },
+        { "type": "text", "id": "final_eyebrow", "label": "Eyebrow", "default": "Independence Sale" },
+        { "type": "text", "id": "final_heading", "label": "Título", "default": "Tu momento Luxo empieza hoy" },
+        { "type": "textarea", "id": "final_sub", "label": "Subtítulo", "default": "Compra tus favoritos antes de que se agoten las tallas y colores más buscados de la temporada." },
+        { "type": "text", "id": "final_cta_label", "label": "Botón · texto", "default": "Comprar la promoción" },
+        { "type": "url", "id": "final_cta_url", "label": "Botón · enlace" }
+      ]
+    },
     {
       "type": "benefit",
       "name": "Beneficio",
@@ -915,10 +907,44 @@
     {
       "name": "Luxo | 4 de Julio Pro",
       "blocks": [
-        { "type": "benefit", "settings": { "icon": "tag", "title": "25% OFF", "text": "Promoción especial de temporada en tus favoritos." } },
-        { "type": "benefit", "settings": { "icon": "truck", "title": "Envío disponible", "text": "Compra online y recibe tus productos en casa." } },
-        { "type": "benefit", "settings": { "icon": "heart", "title": "Calidad Luxo", "text": "Fajas y prendas seleccionadas para realzar tu estilo." } },
-        { "type": "benefit", "settings": { "icon": "shield", "title": "Compra segura", "text": "Proceso de pago protegido y experiencia confiable." } }
+        {
+          "type": "hero"
+        },
+        {
+          "type": "closing"
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "tag",
+            "title": "25% OFF",
+            "text": "Promoción especial de temporada en tus favoritos."
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "truck",
+            "title": "Envío disponible",
+            "text": "Compra online y recibe tus productos en casa."
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "heart",
+            "title": "Calidad Luxo",
+            "text": "Fajas y prendas seleccionadas para realzar tu estilo."
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "shield",
+            "title": "Compra segura",
+            "text": "Proceso de pago protegido y experiencia confiable."
+          }
+        }
       ]
     }
   ]

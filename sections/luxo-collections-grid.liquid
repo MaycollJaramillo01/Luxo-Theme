@@ -294,7 +294,7 @@
                 {%- endif -%}
 
                 {%- if section.settings.show_atc -%}
-                <form class="lg__form" method="post" action="/cart/add" data-product-form>
+                <form class="lg__form" method="post" action="{{ routes.cart_add_url }}" data-product-form>
                   <input type="hidden" name="id" value="{{ cv.id }}" data-variant-input>
                   <button
                     type="submit"

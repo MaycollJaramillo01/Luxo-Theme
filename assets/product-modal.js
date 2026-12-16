@@ -22,6 +22,7 @@ if (!customElements.get('product-modal')) {
           element.classList.remove('active');
         });
         const activeMedia = this.querySelector(`[data-media-id="${this.openedBy.getAttribute('data-media-id')}"]`);
+        if (!activeMedia) return;
         const activeMediaTemplate = activeMedia.querySelector('template');
         const activeMediaContent = activeMediaTemplate ? activeMediaTemplate.content : null;
         activeMedia.classList.add('active');

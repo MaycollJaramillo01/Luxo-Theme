@@ -61,7 +61,7 @@ def main():
             for dirpath, dirnames, filenames in os.walk(base):
                 dirnames[:] = [d for d in dirnames if d not in (".git", "__MACOSX")]
                 for filename in filenames:
-                    if filename == ".DS_Store" or filename.endswith(".zip"):
+                    if filename == ".DS_Store" or filename.endswith((".zip", ".bak-antes-revision", ".dawn-backup.json")):
                         continue
                     full = os.path.join(dirpath, filename)
                     zf.write(full, os.path.relpath(full, ROOT).replace("\\", "/"))

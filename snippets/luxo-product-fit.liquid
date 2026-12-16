@@ -1,0 +1,56 @@
+{% for option in item.options_with_values %}
+  {% assign name = option.name | handleize %}
+  {% if name == 'talla' or name == 'size' or name == 'tamano' %}
+    {{ 'luxo-fit-guide.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'luxo-fit-guide.js' | asset_url }}" defer></script>
+    <luxo-fit-guide class="luxo-fit-inline">
+      <details class="luxo-fit__details">
+        <summary>{{ 'luxo.fit.open' | t }}<span class="luxo-fit__indicator" aria-hidden="true"></span></summary>
+        <div class="luxo-fit__inside">
+          {% render 'luxo-measurements', uid: uid %}
+          {% assign size_key = 'option' | append: option.position %}
+          {% assign sizes = item.variants | where: 'available', true | map: size_key | uniq %}
+          {% if sizes != blank %}
+            <div class="luxo-fit__product">
+              <strong>{{ 'luxo.fit.available' | t }}</strong>
+              <ul role="list">
+                {% for value in option.values %}
+                  {% assign size_name = value.name | default: value %}
+                  {% if sizes contains size_name %}<li>{{ size_name | escape }}</li>{% endif %}
+                {% endfor %}
+              </ul>
+            </div>
+          {% else %}
+            <p>{{ 'products.product.sold_out' | t }}</p>
+          {% endif %}
+          {% capture size_rows %}
+            {% for row in item.metafields.custom.size_chart.value %}
+              {% unless row.waist.size == 2 and row.hips.size == 2 %}{% continue %}{% endunless %}
+              {% assign valid_size = false %}
+              {% for value in option.values %}
+                {% if value.name == row.size or value == row.size %}{% assign valid_size = true %}{% endif %}
+              {% endfor %}
+              {% if valid_size %}
+                <tr data-waist="{{ row.waist | json | escape }}" data-hips="{{ row.hips | json | escape }}">
+                  <th scope="row">{{ row.size | escape }}</th>
+                  <td>{{ row.waist | join: '–' | escape }}</td>
+                  <td>{{ row.hips | join: '–' | escape }}</td>
+                </tr>
+              {% endif %}
+            {% endfor %}
+          {% endcapture %}
+          {% assign size_rows = size_rows | strip %}
+          {% if size_rows != blank %}
+            <table>
+              <thead><tr><th>{{ option.name | escape }}</th><th>{{ 'luxo.fit.waist' | t }} (cm)</th><th>{{ 'luxo.fit.hips' | t }} (cm)</th></tr></thead>
+              <tbody>{{ size_rows }}</tbody>
+            </table>
+            <output data-match="{{ 'luxo.shop.recommended' | t | escape }}" data-help="{{ 'luxo.shop.no_match' | t | escape }}"></output>
+          {% endif %}
+          <a href="{{ pages['formulario-de-contacto'].url | default: shop.contact_information.url | default: '/policies/contact-information' }}">{{ 'luxo.fit.help' | t }} →</a>
+        </div>
+      </details>
+    </luxo-fit-guide>
+    {% break %}
+  {% endif %}
+{% endfor %}

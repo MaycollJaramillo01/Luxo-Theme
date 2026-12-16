@@ -1,0 +1,21 @@
+<div class="luxo-fit__method">
+  <p><strong>{{ 'luxo.fit.waist' | t }}</strong> {{ 'luxo.fit.waist_help' | t }}</p>
+  <p><strong>{{ 'luxo.fit.hips' | t }}</strong> {{ 'luxo.fit.hips_help' | t }}</p>
+</div>
+<div class="luxo-fit__converter" data-fit-interactive hidden>
+  <fieldset>
+    <legend>{{ 'luxo.fit.unit' | t }}</legend>
+    <div class="luxo-fit__units">
+      <label><input type="radio" name="fit-unit-{{ uid }}" value="cm" checked><span>cm</span></label>
+      <label><input type="radio" name="fit-unit-{{ uid }}" value="in"><span>in</span></label>
+    </div>
+  </fieldset>
+  <div class="luxo-fit__measurements">
+    <label for="FitWaist-{{ uid }}">{{ 'luxo.fit.waist' | t }}
+      <input id="FitWaist-{{ uid }}" data-fit-measurement type="number" min="0" step="any" inputmode="decimal">
+    </label>
+    <label for="FitHip-{{ uid }}">{{ 'luxo.fit.hips' | t }}
+      <input id="FitHip-{{ uid }}" data-fit-measurement type="number" min="0" step="any" inputmode="decimal">
+    </label>
+  </div>
+</div>

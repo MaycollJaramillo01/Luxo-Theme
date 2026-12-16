@@ -1,3 +1,7 @@
+{%- liquid
+  assign typography = section.blocks | where: 'type', 'typography' | first
+  assign action = section.blocks | where: 'type', 'action' | first
+-%}
 {% comment %}
   Section: Lux Grain Banner
   Responsive hero banner with animated grain overlay and freely positioned content.
@@ -46,8 +50,8 @@
   class="lux-grain-banner"
   style="
     --lux-bg: {{ section.settings.bg_color }};
-    --lux-text: {{ section.settings.text_color }};
-    --lux-accent: {{ section.settings.accent_color }};
+    --lux-text: {{ typography.settings.text_color | default: '#ffffff' }};
+    --lux-accent: {{ typography.settings.accent_color | default: '#111111' }};
     --lux-height-desktop: {{ section.settings.height_desktop }}px;
     --lux-height-mobile: {{ section.settings.height_mobile }}px;
 
@@ -67,26 +71,26 @@
     --lux-overlay: {{ section.settings.content_bg_color }};
     --lux-overlay-opacity: {{ section.settings.content_bg_opacity | divided_by: 100.0 }};
 
-    --lux-h-size: {{ section.settings.heading_size_desktop }}px;
-    --lux-h-size-m: {{ section.settings.heading_size_mobile }}px;
-    --lux-h-weight: {{ section.settings.heading_weight }};
-    --lux-h-letter: {{ section.settings.heading_letter_spacing }}em;
-    --lux-h-line: {{ section.settings.heading_line_height }};
+    --lux-h-size: {{ typography.settings.heading_size_desktop | default: 48 }}px;
+    --lux-h-size-m: {{ typography.settings.heading_size_mobile | default: 36 }}px;
+    --lux-h-weight: {{ typography.settings.heading_weight | default: 700 }};
+    --lux-h-letter: {{ typography.settings.heading_letter_spacing | default: 0.0 }}em;
+    --lux-h-line: {{ typography.settings.heading_line_height | default: 1.0 }};
 
-    --lux-p-size: {{ section.settings.text_size_desktop }}px;
-    --lux-p-size-m: {{ section.settings.text_size_mobile }}px;
-    --lux-p-weight: {{ section.settings.text_weight }};
-    --lux-p-line: {{ section.settings.text_line_height }};
+    --lux-p-size: {{ typography.settings.text_size_desktop | default: 14 }}px;
+    --lux-p-size-m: {{ typography.settings.text_size_mobile | default: 14 }}px;
+    --lux-p-weight: {{ typography.settings.text_weight | default: 500 }};
+    --lux-p-line: {{ typography.settings.text_line_height | default: 1.5 }};
 
-    --lux-cta-size: {{ section.settings.cta_font_size }}px;
-    --lux-cta-pad-y: {{ section.settings.cta_pad_y }}px;
-    --lux-cta-pad-x: {{ section.settings.cta_pad_x }}px;
-    --lux-cta-radius: {{ section.settings.cta_radius }}px;
-    --lux-cta-border: {{ section.settings.cta_border }}px;
+    --lux-cta-size: {{ action.settings.cta_font_size | default: 14 }}px;
+    --lux-cta-pad-y: {{ action.settings.cta_pad_y | default: 10 }}px;
+    --lux-cta-pad-x: {{ action.settings.cta_pad_x | default: 18 }}px;
+    --lux-cta-radius: {{ action.settings.cta_radius | default: 40 }}px;
+    --lux-cta-border: {{ action.settings.cta_border | default: 1 }}px;
 
-    --lux-cta-bg: {{ section.settings.cta_bg }};
-    --lux-cta-text: {{ section.settings.cta_text }};
-    --lux-cta-border-color: {{ section.settings.cta_border_color }};
+    --lux-cta-bg: {{ action.settings.cta_bg | default: '#ffffff' }};
+    --lux-cta-text: {{ action.settings.cta_text | default: '#111111' }};
+    --lux-cta-border-color: {{ action.settings.cta_border_color | default: '#ffffff' }};
 
     --lux-grain-opacity: {{ section.settings.grain_opacity | divided_by: 100.0 }};
     --lux-grain-size: {{ section.settings.grain_size }}px;
@@ -121,9 +125,12 @@
           >
         {%- endif -%}
 
+        {%- assign banner_image = section.settings.image_desktop | default: section.settings.image_mobile -%}
         <img
           class="lux-grain-banner__img"
-          src="{% if section.settings.image_desktop != blank %}{{ section.settings.image_desktop | image_url: width: 1800 }}{% elsif section.settings.image_mobile != blank %}{{ section.settings.image_mobile | image_url: width: 1200 }}{% endif %}"
+          src="{{ banner_image | image_url: width: 1800 }}"
+          width="{{ banner_image.width }}"
+          height="{{ banner_image.height }}"
           alt="{{ section.settings.alt_text | escape }}"
           loading="{% if section.settings.loading_mode == 'eager' %}eager{% else %}lazy{% endif %}"
           fetchpriority="{% if section.settings.loading_mode == 'eager' %}high{% else %}auto{% endif %}"
@@ -145,7 +152,7 @@
   </div>
 
   <div class="lux-grain-banner__content-wrap">
-    <div class="lux-grain-banner__content">
+    <div class="lux-grain-banner__content" {{ typography.shopify_attributes }}>
       {%- if section.settings.eyebrow != blank -%}
         <div class="lux-grain-banner__eyebrow">{{ section.settings.eyebrow }}</div>
       {%- endif -%}
@@ -158,15 +165,15 @@
         <div class="lux-grain-banner__text rte">{{ section.settings.text }}</div>
       {%- endif -%}
 
-      {%- if section.settings.cta_type != 'none' and section.settings.cta_label != blank and section.settings.cta_url != blank -%}
-        <div class="lux-grain-banner__cta">
+      {%- if action.settings.cta_type != 'none' and action.settings.cta_label != blank and action.settings.cta_url != blank -%}
+        <div class="lux-grain-banner__cta" {{ action.shopify_attributes }}>
           <a
-            class="lux-grain-banner__cta-link lux-cta--{{ section.settings.cta_type }} {% if section.settings.cta_uppercase %}is-upper{% endif %}"
-            href="{{ section.settings.cta_url }}"
-            {% if section.settings.cta_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
-            aria-label="{{ section.settings.cta_label | escape }}"
+            class="lux-grain-banner__cta-link lux-cta--{{ action.settings.cta_type }} {% if action.settings.cta_uppercase %}is-upper{% endif %}"
+            href="{{ action.settings.cta_url }}"
+            {% if action.settings.cta_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+            aria-label="{{ action.settings.cta_label | escape }}"
           >
-            {{ section.settings.cta_label }}
+            {{ action.settings.cta_label }}
           </a>
         </div>
       {%- endif -%}
@@ -276,11 +283,11 @@
 
   /* Eyebrow */
   #{{ id }} .lux-grain-banner__eyebrow {
-    font-size: {{ section.settings.eyebrow_size }}px;
-    font-weight: {{ section.settings.eyebrow_weight }};
-    letter-spacing: {{ section.settings.eyebrow_letter_spacing }}em;
-    text-transform: {% if section.settings.eyebrow_uppercase %}uppercase{% else %}none{% endif %};
-    opacity: {{ section.settings.eyebrow_opacity | divided_by: 100.0 }};
+    font-size: {{ typography.settings.eyebrow_size | default: 12 }}px;
+    font-weight: {{ typography.settings.eyebrow_weight | default: 600 }};
+    letter-spacing: {{ typography.settings.eyebrow_letter_spacing | default: 0.1 }}em;
+    text-transform: {% if typography == blank or typography.settings.eyebrow_uppercase %}uppercase{% else %}none{% endif %};
+    opacity: {{ typography.settings.eyebrow_opacity | default: 90 | divided_by: 100.0 }};
   }
 
   /* Heading */
@@ -290,7 +297,7 @@
     font-weight: var(--lux-h-weight);
     letter-spacing: var(--lux-h-letter);
     line-height: var(--lux-h-line);
-    text-transform: {% if section.settings.heading_uppercase %}uppercase{% else %}none{% endif %};
+    text-transform: {% if typography == blank or typography.settings.heading_uppercase %}uppercase{% else %}none{% endif %};
   }
 
   /* Text */
@@ -298,7 +305,7 @@
     font-size: var(--lux-p-size);
     font-weight: var(--lux-p-weight);
     line-height: var(--lux-p-line);
-    opacity: {{ section.settings.text_opacity | divided_by: 100.0 }};
+    opacity: {{ typography.settings.text_opacity | default: 90 | divided_by: 100.0 }};
   }
 
   #{{ id }} .lux-grain-banner__text p { margin: 0 0 10px; }
@@ -310,8 +317,8 @@
     align-items: center;
     justify-content: center;
     font-size: var(--lux-cta-size);
-    font-weight: {{ section.settings.cta_weight }};
-    letter-spacing: {{ section.settings.cta_letter_spacing }}em;
+    font-weight: {{ action.settings.cta_weight | default: 700 }};
+    letter-spacing: {{ action.settings.cta_letter_spacing | default: 0.0 }}em;
     text-decoration: none;
     border-radius: var(--lux-cta-radius);
     transition: transform .15s ease, opacity .15s ease, background .15s ease, color .15s ease, border-color .15s ease;
@@ -415,24 +422,19 @@
       "step": 1,
       "default": 100
     },
-
     { "type": "header", "content": "Tamaño del banner" },
     { "type": "range", "id": "height_desktop", "label": "Altura Desktop (px)", "min": 320, "max": 900, "step": 10, "default": 520 },
     { "type": "range", "id": "height_mobile", "label": "Altura Mobile (px)", "min": 260, "max": 820, "step": 10, "default": 420 },
-
     { "type": "header", "content": "Contenido (texto y botón)" },
     { "type": "text", "id": "title", "label": "Título interno (opcional)", "default": "Banner" },
-
     { "type": "text", "id": "eyebrow", "label": "Frase pequeña (eyebrow)", "default": "JUST IN" },
     { "type": "text", "id": "heading", "label": "Frase principal (heading)", "default": "JUST IN" },
     { "type": "richtext", "id": "text", "label": "Texto secundario", "default": "<p>New today, gone tomorrow—shop our latest arrivals before they sell out</p>" },
-
     { "type": "select", "id": "text_align", "label": "Alineación del texto", "options": [
       { "value": "left", "label": "Izquierda" },
       { "value": "center", "label": "Centro" },
       { "value": "right", "label": "Derecha" }
     ], "default": "left" },
-
     { "type": "header", "content": "Posición libre del contenido" },
     {
       "type": "select",
@@ -455,74 +457,16 @@
     { "type": "range", "id": "pos_y_desktop", "label": "Posición Y Desktop (%)", "min": 0, "max": 100, "step": 1, "default": 78 },
     { "type": "range", "id": "pos_x_mobile", "label": "Posición X Mobile (%)", "min": 0, "max": 100, "step": 1, "default": 8 },
     { "type": "range", "id": "pos_y_mobile", "label": "Posición Y Mobile (%)", "min": 0, "max": 100, "step": 1, "default": 78 },
-
     { "type": "header", "content": "Estilos del contenedor del contenido" },
     { "type": "range", "id": "content_max_width", "label": "Ancho máximo contenido (px)", "min": 240, "max": 800, "step": 10, "default": 420 },
     { "type": "range", "id": "content_gap", "label": "Espaciado entre líneas (px)", "min": 6, "max": 40, "step": 1, "default": 12 },
     { "type": "range", "id": "content_pad_y", "label": "Padding vertical (px)", "min": 0, "max": 60, "step": 2, "default": 0 },
     { "type": "range", "id": "content_pad_x", "label": "Padding horizontal (px)", "min": 0, "max": 60, "step": 2, "default": 0 },
     { "type": "range", "id": "content_radius", "label": "Borde redondeado (px)", "min": 0, "max": 40, "step": 1, "default": 0 },
-
     { "type": "checkbox", "id": "content_bg_enable", "label": "Fondo detrás del texto (para legibilidad)", "default": false },
     { "type": "color", "id": "content_bg_color", "label": "Color fondo contenido", "default": "#000000" },
     { "type": "range", "id": "content_bg_opacity", "label": "Opacidad fondo contenido (%)", "min": 0, "max": 90, "step": 1, "default": 35 },
     { "type": "range", "id": "content_bg_blur", "label": "Blur fondo contenido (px)", "min": 0, "max": 18, "step": 1, "default": 0 },
-
-    { "type": "header", "content": "Tipografías (usa las del tema)" },
-    { "type": "color", "id": "text_color", "label": "Color de texto", "default": "#ffffff" },
-
-    { "type": "text", "id": "accent_color", "label": "Acento (si lo necesitas)", "default": "#111111" },
-
-    { "type": "range", "id": "eyebrow_size", "label": "Eyebrow size (px)", "min": 10, "max": 22, "step": 1, "default": 12 },
-    { "type": "range", "id": "eyebrow_weight", "label": "Eyebrow weight", "min": 300, "max": 900, "step": 100, "default": 600 },
-    { "type": "range", "id": "eyebrow_letter_spacing", "label": "Eyebrow letter-spacing (em)", "min": 0, "max": 0.4, "step": 0.1, "default": 0.1 },
-    { "type": "checkbox", "id": "eyebrow_uppercase", "label": "Eyebrow uppercase", "default": true },
-    { "type": "range", "id": "eyebrow_opacity", "label": "Eyebrow opacity (%)", "min": 30, "max": 100, "step": 1, "default": 90 },
-
-    { "type": "range", "id": "heading_size_desktop", "label": "Heading size Desktop (px)", "min": 22, "max": 90, "step": 1, "default": 48 },
-    { "type": "range", "id": "heading_size_mobile", "label": "Heading size Mobile (px)", "min": 18, "max": 60, "step": 1, "default": 36 },
-    { "type": "range", "id": "heading_weight", "label": "Heading weight", "min": 300, "max": 900, "step": 100, "default": 700 },
-  { "type": "range", "id": "heading_letter_spacing", "label": "Heading letter-spacing (em)", "min": 0, "max": 0.2, "step": 0.1, "default": 0.0 },
-    { "type": "range", "id": "heading_line_height", "label": "Heading line-height", "min": 0.9, "max": 1.4, "step": 0.1, "default": 1.0 },
-    { "type": "checkbox", "id": "heading_uppercase", "label": "Heading uppercase", "default": true },
-
-    { "type": "range", "id": "text_size_desktop", "label": "Texto size Desktop (px)", "min": 12, "max": 24, "step": 1, "default": 14 },
-    { "type": "range", "id": "text_size_mobile", "label": "Texto size Mobile (px)", "min": 12, "max": 22, "step": 1, "default": 14 },
-    { "type": "range", "id": "text_weight", "label": "Texto weight", "min": 300, "max": 900, "step": 100, "default": 500 },
-    { "type": "range", "id": "text_line_height", "label": "Texto line-height", "min": 1.2, "max": 1.9, "step": 0.1, "default": 1.5 },
-    { "type": "range", "id": "text_opacity", "label": "Texto opacity (%)", "min": 40, "max": 100, "step": 1, "default": 90 },
-
-    { "type": "header", "content": "CTA (botón o link)" },
-    {
-      "type": "select",
-      "id": "cta_type",
-      "label": "Tipo de CTA",
-      "options": [
-        { "value": "none", "label": "Sin CTA" },
-        { "value": "button", "label": "Botón" },
-        { "value": "outline", "label": "Botón outline" },
-        { "value": "link", "label": "Link subrayado" }
-      ],
-      "default": "link"
-    },
-    { "type": "text", "id": "cta_label", "label": "Texto CTA", "default": "Shop Now" },
-    { "type": "url", "id": "cta_url", "label": "Link CTA" },
-    { "type": "checkbox", "id": "cta_new_tab", "label": "Abrir en nueva pestaña", "default": false },
-
-    { "type": "range", "id": "cta_font_size", "label": "CTA font-size (px)", "min": 12, "max": 22, "step": 1, "default": 14 },
-    { "type": "range", "id": "cta_weight", "label": "CTA font-weight", "min": 300, "max": 900, "step": 100, "default": 700 },
-   { "type": "range", "id": "cta_letter_spacing", "label": "CTA letter-spacing (em)", "min": 0, "max": 0.2, "step": 0.1, "default": 0.0 },
-    { "type": "checkbox", "id": "cta_uppercase", "label": "CTA uppercase", "default": false },
-
-    { "type": "range", "id": "cta_pad_y", "label": "CTA padding Y (px)", "min": 6, "max": 22, "step": 1, "default": 10 },
-    { "type": "range", "id": "cta_pad_x", "label": "CTA padding X (px)", "min": 10, "max": 40, "step": 1, "default": 18 },
-    { "type": "range", "id": "cta_radius", "label": "CTA border-radius (px)", "min": 0, "max": 40, "step": 1, "default": 40 },
-    { "type": "range", "id": "cta_border", "label": "CTA border (px)", "min": 0, "max": 4, "step": 1, "default": 1 },
-
-    { "type": "color", "id": "cta_bg", "label": "CTA background", "default": "#ffffff" },
-    { "type": "color", "id": "cta_text", "label": "CTA text color", "default": "#111111" },
-    { "type": "color", "id": "cta_border_color", "label": "CTA border color", "default": "#ffffff" },
-
     { "type": "header", "content": "Grain (granulado)" },
     { "type": "checkbox", "id": "grain_enable", "label": "Activar grain", "default": true },
     {
@@ -541,7 +485,6 @@
     { "type": "range", "id": "grain_size", "label": "Tamaño grain (px)", "min": 80, "max": 420, "step": 10, "default": 220 },
     { "type": "range", "id": "grain_blur", "label": "Blur grain (px)", "min": 0, "max": 6, "step": 1, "default": 1 },
     { "type": "range", "id": "grain_speed", "label": "Velocidad animación (s)", "min": 2, "max": 14, "step": 1, "default": 7 },
-
     { "type": "header", "content": "Scrim (oscurecer para legibilidad)" },
     { "type": "checkbox", "id": "scrim_enable", "label": "Activar scrim", "default": false },
     {
@@ -557,12 +500,81 @@
       "default": "to right"
     },
     { "type": "range", "id": "scrim_opacity", "label": "Opacidad scrim (%)", "min": 0, "max": 80, "step": 1, "default": 35 },
-
     { "type": "header", "content": "Colores base" },
     { "type": "color", "id": "bg_color", "label": "Fondo (fallback)", "default": "#ffffff" }
   ],
+  "blocks": [
+    {
+      "type": "typography",
+      "name": "Tipografía",
+      "limit": 1,
+      "settings": [
+        { "type": "color", "id": "text_color", "label": "Color de texto", "default": "#ffffff" },
+        { "type": "text", "id": "accent_color", "label": "Acento (si lo necesitas)", "default": "#111111" },
+        { "type": "range", "id": "eyebrow_size", "label": "Eyebrow size (px)", "min": 10, "max": 22, "step": 1, "default": 12 },
+        { "type": "range", "id": "eyebrow_weight", "label": "Eyebrow weight", "min": 300, "max": 900, "step": 100, "default": 600 },
+        { "type": "range", "id": "eyebrow_letter_spacing", "label": "Eyebrow letter-spacing (em)", "min": 0, "max": 0.4, "step": 0.1, "default": 0.1 },
+        { "type": "checkbox", "id": "eyebrow_uppercase", "label": "Eyebrow uppercase", "default": true },
+        { "type": "range", "id": "eyebrow_opacity", "label": "Eyebrow opacity (%)", "min": 30, "max": 100, "step": 1, "default": 90 },
+        { "type": "range", "id": "heading_size_desktop", "label": "Heading size Desktop (px)", "min": 22, "max": 90, "step": 1, "default": 48 },
+        { "type": "range", "id": "heading_size_mobile", "label": "Heading size Mobile (px)", "min": 18, "max": 60, "step": 1, "default": 36 },
+        { "type": "range", "id": "heading_weight", "label": "Heading weight", "min": 300, "max": 900, "step": 100, "default": 700 },
+        { "type": "range", "id": "heading_letter_spacing", "label": "Heading letter-spacing (em)", "min": 0, "max": 0.2, "step": 0.1, "default": 0.0 },
+        { "type": "range", "id": "heading_line_height", "label": "Heading line-height", "min": 0.9, "max": 1.4, "step": 0.1, "default": 1.0 },
+        { "type": "checkbox", "id": "heading_uppercase", "label": "Heading uppercase", "default": true },
+        { "type": "range", "id": "text_size_desktop", "label": "Texto size Desktop (px)", "min": 12, "max": 24, "step": 1, "default": 14 },
+        { "type": "range", "id": "text_size_mobile", "label": "Texto size Mobile (px)", "min": 12, "max": 22, "step": 1, "default": 14 },
+        { "type": "range", "id": "text_weight", "label": "Texto weight", "min": 300, "max": 900, "step": 100, "default": 500 },
+        { "type": "range", "id": "text_line_height", "label": "Texto line-height", "min": 1.2, "max": 1.9, "step": 0.1, "default": 1.5 },
+        { "type": "range", "id": "text_opacity", "label": "Texto opacity (%)", "min": 40, "max": 100, "step": 1, "default": 90 }
+      ]
+    },
+    {
+      "type": "action",
+      "name": "Botón y enlace",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "cta_type",
+          "label": "Tipo de CTA",
+          "options": [
+            { "value": "none", "label": "Sin CTA" },
+            { "value": "button", "label": "Botón" },
+            { "value": "outline", "label": "Botón outline" },
+            { "value": "link", "label": "Link subrayado" }
+          ],
+          "default": "link"
+        },
+        { "type": "text", "id": "cta_label", "label": "Texto CTA", "default": "Shop Now" },
+        { "type": "url", "id": "cta_url", "label": "Link CTA" },
+        { "type": "checkbox", "id": "cta_new_tab", "label": "Abrir en nueva pestaña", "default": false },
+        { "type": "range", "id": "cta_font_size", "label": "CTA font-size (px)", "min": 12, "max": 22, "step": 1, "default": 14 },
+        { "type": "range", "id": "cta_weight", "label": "CTA font-weight", "min": 300, "max": 900, "step": 100, "default": 700 },
+        { "type": "range", "id": "cta_letter_spacing", "label": "CTA letter-spacing (em)", "min": 0, "max": 0.2, "step": 0.1, "default": 0.0 },
+        { "type": "checkbox", "id": "cta_uppercase", "label": "CTA uppercase", "default": false },
+        { "type": "range", "id": "cta_pad_y", "label": "CTA padding Y (px)", "min": 6, "max": 22, "step": 1, "default": 10 },
+        { "type": "range", "id": "cta_pad_x", "label": "CTA padding X (px)", "min": 10, "max": 40, "step": 1, "default": 18 },
+        { "type": "range", "id": "cta_radius", "label": "CTA border-radius (px)", "min": 0, "max": 40, "step": 1, "default": 40 },
+        { "type": "range", "id": "cta_border", "label": "CTA border (px)", "min": 0, "max": 4, "step": 1, "default": 1 },
+        { "type": "color", "id": "cta_bg", "label": "CTA background", "default": "#ffffff" },
+        { "type": "color", "id": "cta_text", "label": "CTA text color", "default": "#111111" },
+        { "type": "color", "id": "cta_border_color", "label": "CTA border color", "default": "#ffffff" }
+      ]
+    }
+  ],
   "presets": [
-    { "name": "Lux Grain Banner" }
+    {
+      "name": "Lux Grain Banner",
+      "blocks": [
+        {
+          "type": "typography"
+        },
+        {
+          "type": "action"
+        }
+      ]
+    }
   ]
 }
 {% endschema %}

@@ -1,10 +1,9 @@
+{{ 'luxo-campaign-fonts.css' | asset_url | stylesheet_tag }}
 {% comment %}
   sections/joana-birthday-collections.liquid
   Base: Lux Collections Shop Grid
 {% endcomment %}
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 <section
   id="JoanaBday-{{ section.id }}"
@@ -333,7 +332,7 @@
                 <!-- BOTÓN ATC -->
                 {%- if section.settings.show_add_to_cart -%}
                   {%- if current_variant != blank -%}
-                    <form method="post" action="/cart/add" class="joana-bday-card__form" data-product-form>
+                    <form method="post" action="{{ routes.cart_add_url }}" class="joana-bday-card__form" data-product-form>
                       <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-input>
                       <button
                         type="submit"

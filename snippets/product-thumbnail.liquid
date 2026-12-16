@@ -77,11 +77,13 @@
       {% endcase %}
     </span>
     {%- render 'loading-spinner' -%}
+    {%- assign image_alt = media.alt | default: product.title -%}
     <div class="product__media media media--transparent">
       {{
         media.preview_image
         | image_url: width: 1946
         | image_tag:
+          alt: image_alt,
           class: image_class,
           loading: lazy,
           sizes: sizes,

@@ -1,4 +1,10 @@
+{% unless product.gift_card? %}
 <section class="luxo-product-promises">
+  {% assign has_sizes = false %}
+  {% for option in product.options_with_values %}
+    {% assign key = option.name | handleize %}
+    {% if key == 'size' or key == 'talla' or key == 'tamano' %}{% assign has_sizes = true %}{% endif %}
+  {% endfor %}
   <div class="luxo-product-promises__inner luxo-container">
     <div class="luxo-product-promises__lead">
       <p class="luxo-kicker">{{ section.settings.kicker | escape }}</p>
@@ -7,13 +13,18 @@
     {%- for block in section.blocks -%}
       <div class="luxo-product-promise" {{ block.shopify_attributes }}>
         <span class="luxo-product-promise__number">{{ forloop.index | prepend: '0' }}</span>
-        <strong>{{ block.settings.title | escape }}</strong>
-        <p>{{ block.settings.text | escape }}</p>
+        {% if block.settings.for_sizes and has_sizes == false %}
+          <a href="{{ pages['formulario-de-contacto'].url | default: shop.contact_information.url | default: '/policies/contact-information' }}">{{ 'luxo.shop.help' | t }} →</a>
+        {% else %}
+          <strong>{{ block.settings.title | escape }}</strong>
+          <p>{{ block.settings.text | escape }}</p>
+        {% endif %}
       </div>
     {%- endfor -%}
   </div>
 </section>
 
+{% endunless %}
 {% schema %}
 {
   "name": "Luxo — Apoyo de producto",
@@ -26,6 +37,7 @@
       "type": "promise",
       "name": "Promesa",
       "settings": [
+        { "type": "checkbox", "id": "for_sizes", "label": "Mostrar contacto si no hay tallas", "default": false },
         { "type": "text", "id": "title", "label": "Título", "default": "Talla correcta" },
         { "type": "text", "id": "text", "label": "Texto", "default": "Escríbenos si necesitas ayuda para elegir." }
       ]

@@ -1,4 +1,8 @@
+{%- liquid
+  assign design = section.blocks | where: 'type', 'design' | first
+-%}
 {% liquid
+  assign advice_url = section.settings.advice_link | default: pages['formulario-de-contacto'].url
   assign landing_product = section.settings.product
   if landing_product == blank and product != blank
     assign landing_product = product
@@ -44,19 +48,19 @@
 
 <section
   id="luxo-031-{{ section.id }}"
-  class="lx031"
+  class="lx031" {{ design.shopify_attributes }}
   style="
-    --lx-bg: {{ section.settings.background_color }};
-    --lx-paper: {{ section.settings.surface_color }};
-    --lx-ink: {{ section.settings.text_color }};
-    --lx-muted: {{ section.settings.muted_color }};
-    --lx-accent: {{ section.settings.accent_color }};
-    --lx-accent-soft: {{ section.settings.accent_soft_color }};
-    --lx-button: {{ section.settings.button_color }};
-    --lx-button-text: {{ section.settings.button_text_color }};
-    --lx-line: {{ section.settings.border_color }};
-    --lx-width: {{ section.settings.page_width }}px;
-    --lx-space: {{ section.settings.section_spacing }}px;
+    --lx-bg: {{ design.settings.background_color | default: '#efecec' }};
+    --lx-paper: {{ design.settings.surface_color | default: '#ffffff' }};
+    --lx-ink: {{ design.settings.text_color | default: '#252525' }};
+    --lx-muted: {{ design.settings.muted_color | default: '#666160' }};
+    --lx-accent: {{ design.settings.accent_color | default: '#b5a7a7' }};
+    --lx-accent-soft: {{ design.settings.accent_soft_color | default: '#ddd5d5' }};
+    --lx-button: {{ design.settings.button_color | default: '#2c332f' }};
+    --lx-button-text: {{ design.settings.button_text_color | default: '#ffffff' }};
+    --lx-line: {{ design.settings.border_color | default: '#d1caca' }};
+    --lx-width: {{ design.settings.page_width | default: 1380 }}px;
+    --lx-space: {{ design.settings.section_spacing | default: 104 }}px;
   "
 >
   <style>
@@ -1260,6 +1264,7 @@
             </span>
           </div>
 
+          {% render 'luxo-product-fit', item: landing_product, uid: section.id %}
           {% form 'product', landing_product, id: product_form_id, class: 'lx031-product-form' %}
             <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
             <input type="hidden" name="quantity" value="1">
@@ -1291,7 +1296,7 @@
                     {% for value in option.values %}
                       {% assign choice_id = 'Luxo031-' | append: section.id | append: '-' | append: option.position | append: '-' | append: forloop.index %}
                       {% assign value_downcase = value | downcase %}
-                      {% assign swatch_color = section.settings.default_swatch_color %}
+                      {% assign swatch_color = design.settings.default_swatch_color | default: '#b5a7a7' %}
                       {% if value_downcase contains 'negro' or value_downcase contains 'black' %}
                         {% assign swatch_color = '#171717' %}
                       {% elsif value_downcase contains 'beige' or value_downcase contains 'nude' %}
@@ -1353,14 +1358,15 @@
               </span>
             </button>
           {% endform %}
+          {% render 'luxo-product-tools', item: landing_product %}
 
           <div class="lx031-assurance">
             <div class="lx031-assurance__item">{{ section.settings.assurance_1 | escape }}</div>
             <div class="lx031-assurance__item">{{ section.settings.assurance_2 | escape }}</div>
           </div>
 
-          {% if section.settings.advice_link != blank and section.settings.advice_label != blank %}
-            <a class="lx031-advice" href="{{ section.settings.advice_link }}">
+          {% if advice_url != blank and section.settings.advice_label != blank %}
+            <a class="lx031-advice" href="{{ advice_url | escape }}">
               {{ section.settings.advice_label | escape }}
             </a>
           {% endif %}
@@ -1527,8 +1533,8 @@
           <h2 class="lx031-size-help__title">{{ section.settings.size_help_title | escape }}</h2>
           <p class="lx031-size-help__text">{{ section.settings.size_help_text | escape }}</p>
         </div>
-        {% if section.settings.advice_link != blank %}
-          <a class="lx031-button" href="{{ section.settings.advice_link }}">
+        {% if advice_url != blank %}
+          <a class="lx031-button" href="{{ advice_url | escape }}">
             {{ section.settings.size_help_button_label | escape }}
           </a>
         {% else %}
@@ -2047,93 +2053,96 @@
       "id": "disclaimer",
       "label": "Aviso de salud",
       "default": "Esta prenda no sustituye la evaluación ni las indicaciones de un profesional de salud. Consulta antes de usar compresión durante un proceso postoperatorio o postparto."
-    },
-    {
-      "type": "header",
-      "content": "Diseño Luxo"
-    },
-    {
-      "type": "range",
-      "id": "page_width",
-      "label": "Ancho máximo",
-      "min": 1100,
-      "max": 1600,
-      "step": 20,
-      "unit": "px",
-      "default": 1380
-    },
-    {
-      "type": "range",
-      "id": "section_spacing",
-      "label": "Espaciado vertical",
-      "min": 64,
-      "max": 140,
-      "step": 4,
-      "unit": "px",
-      "default": 104
-    },
-    {
-      "type": "color",
-      "id": "background_color",
-      "label": "Fondo Luxo",
-      "default": "#efecec"
-    },
-    {
-      "type": "color",
-      "id": "surface_color",
-      "label": "Superficie clara",
-      "default": "#ffffff"
-    },
-    {
-      "type": "color",
-      "id": "text_color",
-      "label": "Texto principal",
-      "default": "#252525"
-    },
-    {
-      "type": "color",
-      "id": "muted_color",
-      "label": "Texto secundario",
-      "default": "#666160"
-    },
-    {
-      "type": "color",
-      "id": "accent_color",
-      "label": "Acento Luxo",
-      "default": "#b5a7a7"
-    },
-    {
-      "type": "color",
-      "id": "accent_soft_color",
-      "label": "Acento suave",
-      "default": "#ddd5d5"
-    },
-    {
-      "type": "color",
-      "id": "button_color",
-      "label": "Botones",
-      "default": "#2c332f"
-    },
-    {
-      "type": "color",
-      "id": "button_text_color",
-      "label": "Texto de botones",
-      "default": "#ffffff"
-    },
-    {
-      "type": "color",
-      "id": "border_color",
-      "label": "Líneas",
-      "default": "#d1caca"
-    },
-    {
-      "type": "color",
-      "id": "default_swatch_color",
-      "label": "Color de muestra alternativo",
-      "default": "#b5a7a7"
     }
   ],
   "blocks": [
+    {
+      "type": "design",
+      "name": "Diseño Luxo",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "range",
+          "id": "page_width",
+          "label": "Ancho máximo",
+          "min": 1100,
+          "max": 1600,
+          "step": 20,
+          "unit": "px",
+          "default": 1380
+        },
+        {
+          "type": "range",
+          "id": "section_spacing",
+          "label": "Espaciado vertical",
+          "min": 64,
+          "max": 140,
+          "step": 4,
+          "unit": "px",
+          "default": 104
+        },
+        {
+          "type": "color",
+          "id": "background_color",
+          "label": "Fondo Luxo",
+          "default": "#efecec"
+        },
+        {
+          "type": "color",
+          "id": "surface_color",
+          "label": "Superficie clara",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Texto principal",
+          "default": "#252525"
+        },
+        {
+          "type": "color",
+          "id": "muted_color",
+          "label": "Texto secundario",
+          "default": "#666160"
+        },
+        {
+          "type": "color",
+          "id": "accent_color",
+          "label": "Acento Luxo",
+          "default": "#b5a7a7"
+        },
+        {
+          "type": "color",
+          "id": "accent_soft_color",
+          "label": "Acento suave",
+          "default": "#ddd5d5"
+        },
+        {
+          "type": "color",
+          "id": "button_color",
+          "label": "Botones",
+          "default": "#2c332f"
+        },
+        {
+          "type": "color",
+          "id": "button_text_color",
+          "label": "Texto de botones",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "border_color",
+          "label": "Líneas",
+          "default": "#d1caca"
+        },
+        {
+          "type": "color",
+          "id": "default_swatch_color",
+          "label": "Color de muestra alternativo",
+          "default": "#b5a7a7"
+        }
+      ]
+    },
     {
       "type": "trust",
       "name": "Dato principal",
@@ -2191,20 +2200,31 @@
       "name": "Landing postoperatorio",
       "blocks": [
         {
-          "type": "trust",
-          "settings": { "text": "4 niveles de broches" }
+          "type": "design"
         },
         {
           "type": "trust",
-          "settings": { "text": "Máxima compresión" }
+          "settings": {
+            "text": "4 niveles de broches"
+          }
         },
         {
           "type": "trust",
-          "settings": { "text": "Zipper íntimo" }
+          "settings": {
+            "text": "Máxima compresión"
+          }
         },
         {
           "type": "trust",
-          "settings": { "text": "Tirantes ajustables" }
+          "settings": {
+            "text": "Zipper íntimo"
+          }
+        },
+        {
+          "type": "trust",
+          "settings": {
+            "text": "Tirantes ajustables"
+          }
         },
         {
           "type": "benefit",

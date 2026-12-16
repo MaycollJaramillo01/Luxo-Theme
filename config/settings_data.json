@@ -19,7 +19,8 @@
     "sale_badge_color_scheme": "scheme-5",
     "sold_out_badge_color_scheme": "scheme-3",
     "predictive_search_enabled": true,
-    "cart_type": "page",
+    "cart_type": "drawer",
+    "cart_drawer_collection": "top-picks",
     "cart_color_scheme": "scheme-1",
     "content_for_index": [],
     "color_schemes": {

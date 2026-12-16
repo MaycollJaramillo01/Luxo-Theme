@@ -1,0 +1,12 @@
+{% if settings.luxo_free_usd > 0 and cart.currency.iso_code == 'USD' and localization.country.iso_code == 'US' and cart.requires_shipping %}
+  {% assign threshold = settings.luxo_free_usd | times: 100 | round %}
+  {% assign remaining = threshold | minus: cart.total_price %}
+  <div class="luxo-delivery" role="status">
+    {% if remaining > 0 %}
+      {{ 'luxo.shop.remaining' | t }} · {{ remaining | money }}
+    {% else %}
+      {{ 'luxo.shop.free' | t }}
+    {% endif %}
+    <progress aria-label="{{ 'luxo.shop.remaining' | t }}" max="{{ threshold }}" value="{{ cart.total_price | at_most: threshold }}"></progress>
+  </div>
+{% endif %}

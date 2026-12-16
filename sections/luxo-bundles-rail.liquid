@@ -1,10 +1,3 @@
-{%- comment -%}
-  Luxo — Combos y ventas cruzadas.
-  Responde a la mayor palanca del informe: 22,1% de los pedidos ya llevan 2+ productos.
-  Los precios se calculan desde las variantes reales de Shopify; no se inventan cifras.
-  El botón agrega todo el combo con un POST nativo a /cart/add (sin JavaScript).
-{%- endcomment -%}
-
 {{ 'luxo-collections.css' | asset_url | stylesheet_tag }}
 
 {%- capture bundles_markup -%}
@@ -13,6 +6,7 @@
       assign bundle_total = 0
       assign bundle_count = 0
       assign bundle_available = true
+      assign price_varies = false
 
       for slot in (1..3)
         assign slot_key = 'product_' | append: slot
@@ -20,15 +14,19 @@
         if bundle_product == blank
           continue
         endif
+        if bundle_product.price_varies
+          assign price_varies = true
+        endif
         assign bundle_count = bundle_count | plus: 1
         assign bundle_variant = bundle_product.selected_or_first_available_variant
-        if bundle_variant == blank or bundle_variant.available == false
+        if bundle_variant == blank or bundle_variant.available == false or bundle_product.requires_selling_plan or bundle_variant.quantity_rule.min > 1
           assign bundle_available = false
         else
           assign bundle_total = bundle_total | plus: bundle_variant.price
         endif
       endfor
 
+      assign form_id = 'LuxoBundle-' | append: section.id | append: '-' | append: block.id
       assign bundle_discount = block.settings.discount_percent | default: 0
       assign bundle_price = bundle_total
       if bundle_discount > 0
@@ -38,7 +36,7 @@
     -%}
 
     {%- if bundle_count >= 2 -%}
-      <li class="luxo-bundle" {{ block.shopify_attributes }}>
+      <li class="luxo-bundle" data-bundle{% if price_varies %} data-variable-price{% endif %} data-currency="{{ cart.currency.iso_code }}" data-discount="{{ bundle_discount }}" {{ block.shopify_attributes }}>
         <div class="luxo-bundle__stack">
           {%- assign shot_index = 0 -%}
           {%- for slot in (1..3) -%}
@@ -57,7 +55,7 @@
                   | image_url: width: 600
                   | image_tag:
                     widths: '200, 300, 450, 600',
-                    sizes: '(max-width: 749px) 30vw, 14vw',
+                    sizes: '(max-width: 749px) 36vw, 22vw',
                     loading: 'lazy',
                     alt: bundle_product.title
                 }}
@@ -74,6 +72,7 @@
         <h3 class="luxo-bundle__title">{{ block.settings.title | escape }}</h3>
 
         <ul class="luxo-bundle__items">
+          {%- assign item_index = 0 -%}
           {%- for slot in (1..3) -%}
             {%- assign slot_key = 'product_' | append: slot -%}
             {%- assign bundle_product = block.settings[slot_key] -%}
@@ -82,20 +81,44 @@
             {%- endif -%}
             {%- assign bundle_variant = bundle_product.selected_or_first_available_variant -%}
             <li>
-              <a href="{{ bundle_product.url }}">{{ bundle_product.title | escape }}</a>
-              {%- if bundle_variant != blank -%}
-                <span>{{ bundle_variant.price | money }}</span>
-              {%- endif -%}
+              <div class="luxo-bundle__line">
+                <a href="{{ bundle_product.url }}">{{ bundle_product.title | escape }}</a>
+                <span data-item-price>{{ bundle_variant.price | money }}</span>
+              </div>
+              {% if bundle_available %}
+                {% assign select_id = form_id | append: '-' | append: item_index %}
+                <label class="visually-hidden" for="{{ select_id }}">{{ bundle_product.title | escape }} · {{ bundle_product.options | join: ' / ' | escape }}</label>
+                <select id="{{ select_id }}" name="items[{{ item_index }}][id]" form="{{ form_id }}" required
+                  {% if bundle_product.has_only_default_variant %}hidden{% endif %}>
+                  {% unless bundle_product.has_only_default_variant %}
+                    <option value="" selected disabled>{{ bundle_product.options | join: ' / ' | escape }}</option>
+                  {% endunless %}
+                  {% for variant in bundle_product.variants %}
+                    {% assign unavailable = false %}
+                    {% if variant.available == false or variant.quantity_rule.min > 1 %}{% assign unavailable = true %}{% endif %}
+                    <option value="{{ variant.id }}" data-price="{{ variant.price }}" data-money="{{ variant.price | money | escape }}"
+                      {% assign variant_image = variant.featured_image | default: bundle_product.featured_image %}
+                      {% if variant_image %}data-image="{{ variant_image | image_url: width: 600 | escape }}"{% endif %}
+                      {% if unavailable %}disabled{% endif %}>
+                      {{- variant.title | escape }}{% if unavailable %} · {{ 'products.product.unavailable' | t }}{% endif %}
+                    </option>
+                  {% endfor %}
+                </select>
+                <input type="hidden" form="{{ form_id }}" name="items[{{ item_index }}][quantity]" value="1">
+                {% assign item_index = item_index | plus: 1 %}
+              {% endif %}
             </li>
           {%- endfor -%}
         </ul>
 
-        <div class="luxo-bundle__pricing">
+        <div class="luxo-bundle__pricing" aria-live="polite"{% if price_varies %} hidden{% endif %}>
+          {% if bundle_available %}
           <span class="luxo-bundle__total">{{ bundle_price | money }}</span>
           {%- if bundle_discount > 0 -%}
             <s class="luxo-bundle__was">{{ bundle_total | money }}</s>
             <span class="luxo-bundle__save">-{{ bundle_discount }}%</span>
           {%- endif -%}
+          {% endif %}
         </div>
 
         {%- if block.settings.proof != blank -%}
@@ -103,26 +126,14 @@
         {%- endif -%}
 
         {%- if bundle_available -%}
-          <form action="{{ routes.cart_add_url }}" method="post" enctype="multipart/form-data">
-            {%- assign item_index = 0 -%}
-            {%- for slot in (1..3) -%}
-              {%- assign slot_key = 'product_' | append: slot -%}
-              {%- assign bundle_product = block.settings[slot_key] -%}
-              {%- if bundle_product == blank -%}
-                {%- continue -%}
-              {%- endif -%}
-              {%- assign bundle_variant = bundle_product.selected_or_first_available_variant -%}
-              <input type="hidden" name="items[{{ item_index }}][id]" value="{{ bundle_variant.id }}">
-              <input type="hidden" name="items[{{ item_index }}][quantity]" value="1">
-              {%- assign item_index = item_index | plus: 1 -%}
-            {%- endfor -%}
+          <form id="{{ form_id }}" action="{{ routes.cart_add_url }}" method="post" enctype="multipart/form-data">
             <input type="hidden" name="return_to" value="{{ routes.cart_url }}">
             <button class="luxo-bundle__btn" type="submit">
               {{- section.settings.button_label | default: 'Agregar el combo' | escape -}}
             </button>
           </form>
         {%- else -%}
-          <button class="luxo-bundle__btn" type="button" disabled>Sin stock completo</button>
+          <button class="luxo-bundle__btn" type="button" disabled>{{ 'products.product.sold_out' | t }}</button>
         {%- endif -%}
 
         {%- if block.settings.link_label != blank and block.settings.link_url != blank -%}
@@ -136,6 +147,7 @@
 {%- assign has_bundles = bundles_markup | strip -%}
 
 {%- if has_bundles != blank -%}
+  <script src="{{ 'luxo-bundles.js' | asset_url }}" defer></script>
   <section id="luxo-combos" class="luxo-bundles" aria-label="{{ section.settings.title | escape }}">
     <div class="luxo-container luxo-container--wide">
       <header class="luxo-bundles__head">
@@ -155,6 +167,10 @@
       </ul>
     </div>
   </section>
+  {% elsif request.page_type == 'list-collections' %}
+    <div id="luxo-combos" class="luxo-container">
+      <a href="{{ routes.all_products_collection_url }}">{{ 'luxo.footer.all' | t }} →</a>
+    </div>
 {%- endif -%}
 
 {% schema %}
@@ -168,7 +184,7 @@
       "type": "richtext",
       "id": "copy",
       "label": "Texto de apoyo",
-      "default": "<p>Combinaciones que nuestras clientas ya compran juntas. Un solo clic agrega todo al carrito.</p>"
+      "default": "<p>Elige las opciones de cada producto y agrégalos juntos al carrito.</p>"
     },
     { "type": "text", "id": "button_label", "label": "Texto del botón", "default": "Agregar el combo" }
   ],

@@ -25,12 +25,19 @@ if (!customElements.get('quick-add-modal')) {
         opener.classList.add('loading');
         opener.querySelector('.loading__spinner').classList.remove('hidden');
 
-        fetch(opener.getAttribute('data-product-url'))
+        const url = new URL(opener.dataset.productUrl, location.origin);
+        if (opener.hasAttribute('data-quick-view')) url.searchParams.set('view', 'quick');
+        fetch(url)
           .then((response) => response.text())
           .then((responseText) => {
             const responseHTML = new DOMParser().parseFromString(responseText, 'text/html');
             const productElement = responseHTML.querySelector('product-info');
 
+            if (!productElement || productElement.querySelector('.shopify_subscriptions_app_container')) {
+              window.location.assign(opener.dataset.productUrl);
+              return;
+            }
+            if (opener.hasAttribute('data-quick-view')) productElement.dataset.quickView = 'true';
             this.preprocessHTML(productElement);
             HTMLUpdateUtility.setInnerHTML(this.modalContent, productElement.outerHTML);
 
@@ -41,6 +48,7 @@ if (!customElements.get('quick-add-modal')) {
 
             super.show(opener);
           })
+          .catch(() => window.location.assign(opener.dataset.productUrl))
           .finally(() => {
             opener.removeAttribute('aria-disabled');
             opener.classList.remove('loading');

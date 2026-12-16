@@ -29,7 +29,8 @@
         "overlay_opacity": 50,
         "gradient_opacity": 55,
         "home_locale_copy": true,
-        "holiday": true
+        "holiday": true,
+        "holiday_portraits": true
       }
     },
     "luxo_categories": {

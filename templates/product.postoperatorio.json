@@ -89,9 +89,25 @@
             "question": "¿Cómo debo lavarla?",
             "answer": "<p>Sigue la etiqueta de cuidado, cierra los broches antes de lavar y evita calor intenso para proteger la elasticidad.</p>"
           }
+        },
+        "design": {
+          "type": "design",
+          "settings": {
+            "background_color": "#efecec",
+            "surface_color": "#ffffff",
+            "text_color": "#252525",
+            "muted_color": "#666160",
+            "accent_color": "#b5a7a7",
+            "accent_soft_color": "#ddd5d5",
+            "button_color": "#2c332f",
+            "button_text_color": "#ffffff",
+            "border_color": "#d1caca",
+            "default_swatch_color": "#b5a7a7"
+          }
         }
       },
       "block_order": [
+        "design",
         "trust_advice",
         "trust_payment",
         "trust_shipping",
@@ -110,17 +126,7 @@
         "hero_title": "Faja 031: control firme que se adapta a ti.",
         "hero_text": "Máxima compresión, látex frontal y soporte de espalda para moldear tu figura con un ajuste preciso.",
         "image_flag": "MÁXIMA COMPRESIÓN",
-        "notice_text": "ASESORÍA DE TALLA DISPONIBLE ANTES DE TU COMPRA",
-        "background_color": "#efecec",
-        "surface_color": "#ffffff",
-        "text_color": "#252525",
-        "muted_color": "#666160",
-        "accent_color": "#b5a7a7",
-        "accent_soft_color": "#ddd5d5",
-        "button_color": "#2c332f",
-        "button_text_color": "#ffffff",
-        "border_color": "#d1caca",
-        "default_swatch_color": "#b5a7a7"
+        "notice_text": "ASESORÍA DE TALLA DISPONIBLE ANTES DE TU COMPRA"
       }
     }
   },

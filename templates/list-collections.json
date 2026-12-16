@@ -45,7 +45,12 @@
           }
         }
       },
-      "block_order": ["trust-1", "trust-2", "trust-3", "trust-4"],
+      "block_order": [
+        "trust-1",
+        "trust-2",
+        "trust-3",
+        "trust-4"
+      ],
       "settings": {}
     },
     "directory": {
@@ -77,44 +82,46 @@
           "settings": {
             "title": "Combo Aclarante",
             "tag": "Más pedido",
-            "proof": "73 pedidos ya llevan esta combinación.",
             "discount_percent": 0
-          }
+          },
+          "disabled": true
         },
         "bundle-wellness": {
           "type": "bundle",
           "settings": {
             "title": "Wellness Básico",
             "tag": "Rutina diaria",
-            "proof": "56 pedidos ya llevan esta combinación.",
             "discount_percent": 0
-          }
+          },
+          "disabled": true
         },
         "bundle-wellness-3": {
           "type": "bundle",
           "settings": {
             "title": "Wellness 3 en 1",
             "tag": "Rutina completa",
-            "proof": "22 pedidos ya llevan esta combinación.",
             "discount_percent": 0
-          }
+          },
+          "disabled": true
         },
         "bundle-faja-brasier": {
           "type": "bundle",
           "settings": {
-            "title": "Faja + Brasier",
+            "title": "Faja 031 + Brasier Hope",
             "tag": "Conjunto",
-            "proof": "19 pedidos ya llevan esta combinación.",
-            "discount_percent": 0
+            "discount_percent": 0,
+            "product_1": "faja-completa-con-broches-031",
+            "product_2": "brasier-hope"
           }
         },
         "bundle-shapewear": {
           "type": "bundle",
           "settings": {
-            "title": "Shapewear Total",
-            "tag": "Doble compresión",
-            "proof": "17 pedidos ya llevan esta combinación.",
-            "discount_percent": 0
+            "title": "Jhoa + Mini Jhoa",
+            "tag": "Dos largos",
+            "discount_percent": 0,
+            "product_1": "faja-jhoa",
+            "product_2": "faja-mini-jhoa"
           }
         },
         "bundle-detox": {
@@ -122,9 +129,9 @@
           "settings": {
             "title": "Detox + Thermogenic",
             "tag": "Prueba limitada",
-            "proof": "13 pedidos ya llevan esta combinación.",
             "discount_percent": 0
-          }
+          },
+          "disabled": true
         }
       },
       "block_order": [
@@ -138,7 +145,7 @@
       "settings": {
         "kicker": "COMBINAN MEJOR JUNTOS",
         "title": "Combos Luxo",
-        "copy": "<p>Combinaciones que nuestras clientas ya compran juntas. Un solo clic agrega todo al carrito.</p>",
+        "copy": "<p>Elige el color y la talla de cada prenda. Agrega las dos a tu carrito con un solo botón.</p>",
         "button_label": "Agregar el combo"
       }
     },
@@ -148,11 +155,19 @@
         "title": "¿No sabes por dónde empezar?",
         "text": "<p>Cuéntanos qué buscas y te recomendamos la faja y la rutina correcta para ti.</p>",
         "primary_label": "VER MÁS VENDIDOS",
-        "secondary_label": "Hablar por WhatsApp",
+        "secondary_label": "Pedir asesoría",
         "page_width": 1280,
-        "dark_color": "#13110f"
+        "dark_color": "#13110f",
+        "primary_url": "shopify://collections/top-picks",
+        "secondary_url": "shopify://pages/formulario-de-contacto"
       }
     }
   },
-  "order": ["hero", "trust", "directory", "bundles", "cta"]
+  "order": [
+    "hero",
+    "trust",
+    "directory",
+    "bundles",
+    "cta"
+  ]
 }

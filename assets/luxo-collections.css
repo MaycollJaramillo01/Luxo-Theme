@@ -436,7 +436,20 @@
   line-height: 1.6;
 }
 
-.luxo-bundle__items li {
+.luxo-bundle__items li { margin: 0 0 16px; }
+.luxo-bundle__items select:not([hidden]) {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: var(--luxo-ink);
+  color: var(--luxo-white);
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 0;
+  font-size: 16px;
+}
+.luxo-bundle__line {
   display: flex;
   gap: 10px;
   justify-content: space-between;
@@ -451,6 +464,8 @@
 .luxo-bundle__items span {
   flex: 0 0 auto;
 }
+
+.luxo-bundle__pricing[hidden] { display: none; }
 
 .luxo-bundle__pricing {
   display: flex;
@@ -614,3 +629,8 @@
     transform: none;
   }
 }
+
+@media (min-width: 990px) {
+  .luxo-bundles__grid:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.luxo-bundles .luxo-bundle__title, .luxo-bundles .luxo-bundles__title { color: var(--luxo-white); }

@@ -19,27 +19,7 @@
         <details class="luxo-fit__details">
           <summary><span>{{ 'luxo.fit.open' | t }}</span><span class="luxo-fit__indicator" aria-hidden="true"></span></summary>
           <div class="luxo-fit__inside">
-            <div class="luxo-fit__method">
-              <p><strong>{{ 'luxo.fit.waist' | t }}</strong> {{ 'luxo.fit.waist_help' | t }}</p>
-              <p><strong>{{ 'luxo.fit.hips' | t }}</strong> {{ 'luxo.fit.hips_help' | t }}</p>
-            </div>
-            <div class="luxo-fit__converter" data-fit-interactive hidden>
-              <fieldset>
-                <legend>{{ 'luxo.fit.unit' | t }}</legend>
-                <div class="luxo-fit__units">
-                  <label><input type="radio" name="fit-unit-{{ section.id }}" value="cm" checked><span>cm</span></label>
-                  <label><input type="radio" name="fit-unit-{{ section.id }}" value="in"><span>in</span></label>
-                </div>
-              </fieldset>
-              <div class="luxo-fit__measurements">
-                <label for="FitWaist-{{ section.id }}">{{ 'luxo.fit.waist' | t }}
-                  <input id="FitWaist-{{ section.id }}" data-fit-measurement type="number" min="0" step="any" inputmode="decimal">
-                </label>
-                <label for="FitHip-{{ section.id }}">{{ 'luxo.fit.hips' | t }}
-                  <input id="FitHip-{{ section.id }}" data-fit-measurement type="number" min="0" step="any" inputmode="decimal">
-                </label>
-              </div>
-            </div>
+            {% render 'luxo-measurements', uid: section.id %}
             {%- if section.blocks.size > 0 -%}
               <div class="luxo-fit__model-select" data-fit-interactive hidden>
                 <label for="FitModel-{{ section.id }}">{{ 'luxo.fit.model' | t }}</label>

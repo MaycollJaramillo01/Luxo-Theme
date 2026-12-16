@@ -1,0 +1,15 @@
+{%- comment -%} ── ZONA 5 · CTA FINAL ── {%- endcomment -%}
+{%- if closing.settings.show_final_cta -%}
+  <section class="j4__final" {{ closing.shopify_attributes }} style="--final-bg: {{ closing.settings.final_bg }}; --final-text: {{ closing.settings.final_text }};">
+    <div class="j4__container j4__final__inner j4-reveal">
+      {%- if closing.settings.final_eyebrow != blank -%}<p class="j4__final__eyebrow">{{ closing.settings.final_eyebrow }}</p>{%- endif -%}
+      {%- if closing.settings.final_heading != blank -%}<h2 class="j4__final__heading">{{ closing.settings.final_heading }}</h2>{%- endif -%}
+      {%- if closing.settings.final_sub != blank -%}<p class="j4__final__sub">{{ closing.settings.final_sub }}</p>{%- endif -%}
+      {%- if closing.settings.final_cta_label != blank -%}
+        <div class="j4__final__btns">
+          <a href="{{ closing.settings.final_cta_url | default: '#j4-coleccion' }}" class="j4__btn j4__btn--white">{{ closing.settings.final_cta_label }}</a>
+        </div>
+      {%- endif -%}
+    </div>
+  </section>
+{%- endif -%}

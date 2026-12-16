@@ -1,0 +1,13 @@
+{% if settings.luxo_library %}
+  <dialog id="LuxoLibrary" aria-labelledby="LibraryTitle" data-remove="{{ 'luxo.shop.remove' | t | escape }}" data-failed="{{ 'luxo.shop.failed' | t | escape }}">
+    <form method="dialog"><button aria-label="{{ 'accessibility.close' | t }}">×</button></form>
+    <h2 id="LibraryTitle">{{ 'luxo.shop.compare' | t }}</h2>
+    <p>{{ 'luxo.shop.local' | t }}</p>
+    <div class="luxo-tools">
+      <button type="button" data-library="saved" aria-pressed="true">{{ 'luxo.shop.saved' | t }}</button>
+      <button type="button" data-library="recent" aria-pressed="false">{{ 'luxo.shop.recent' | t }}</button>
+    </div>
+    <p data-empty>{{ 'luxo.shop.empty' | t }}</p>
+    <div data-items aria-live="polite"></div>
+  </dialog>
+{% endif %}

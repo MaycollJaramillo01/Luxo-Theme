@@ -2,6 +2,7 @@
   assign first = section.settings.product_one
   assign second = section.settings.product_two
   assign photo = section.settings.image | default: first.featured_image
+  assign photo_alt = photo.alt | default: first.title
   assign default_heading = 'luxo.seasonal.story' | t
   assign heading = section.settings.heading | default: default_heading
 -%}
@@ -10,7 +11,7 @@
     <div class="luxo-seasonal__container">
       <div class="luxo-seasonal-story">
         <div class="luxo-seasonal-story__portrait">
-          {{ photo | image_url: width: 1600 | image_tag: widths: '420, 680, 960, 1280, 1600', sizes: '(max-width: 749px) 94vw, 42vw', loading: 'lazy', alt: photo.alt }}
+          {{ photo | image_url: width: 1600 | image_tag: widths: '420, 680, 960, 1280, 1600', sizes: '(max-width: 749px) 94vw, 42vw', loading: 'lazy', alt: photo_alt }}
           <h2 class="luxo-seasonal__heading" id="SeasonalStory-{{ section.id }}">{{ heading | escape }}</h2>
         </div>
         <div class="luxo-seasonal-story__products">

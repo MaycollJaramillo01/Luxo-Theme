@@ -1,5 +1,7 @@
 {%- liquid
   assign upsell_collection = settings.cart_drawer_collection
+  assign source = cart.items.first.product
+  assign upsell_collection = source.metafields.custom.complementary_collection.value | default: upsell_collection
   assign cart_product_ids = cart.items | map: 'product_id'
   assign products_rendered = 0
 -%}
@@ -7,13 +9,13 @@
 {%- if upsell_collection != blank and cart != empty -%}
   <aside class="luxo-cart-upsell" aria-labelledby="LuxoCartUpsellTitle">
     <div class="luxo-cart-upsell__head">
-      <h3 id="LuxoCartUpsellTitle">Completa tu compra</h3>
-      <span>Elegidos para combinar</span>
+      <h3 id="LuxoCartUpsellTitle">{{ 'luxo.shop.complete' | t }}</h3>
+
     </div>
     <div class="luxo-cart-upsell__products">
       {%- for product in upsell_collection.products -%}
         {%- unless cart_product_ids contains product.id -%}
-          {%- if product.available and products_rendered < 3 -%}
+          {%- if product.available and products_rendered < 2 -%}
             {%- assign products_rendered = products_rendered | plus: 1 -%}
             <div class="luxo-cart-upsell__product">
               <a href="{{ product.url }}" tabindex="-1" aria-hidden="true">
@@ -30,7 +32,7 @@
                 <a href="{{ product.url }}">{{ product.title | escape }}</a>
                 <span class="luxo-cart-upsell__price">{{ product.price | money }}</span>
               </div>
-              {%- if product.has_only_default_variant -%}
+              {%- if product.has_only_default_variant and product.selling_plan_groups.size == 0 -%}
                 {%- assign upsell_form_id = 'LuxoCartUpsell-' | append: product.id -%}
                 <product-form data-hide-errors="true">
                   {%- form 'product', product, id: upsell_form_id, novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}

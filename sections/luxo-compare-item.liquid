@@ -1,0 +1,27 @@
+{% if product != blank %}
+  <article data-compare-item>
+    <a href="{{ product.url }}">
+      {% if product.featured_image %}
+        {{ product.featured_image | image_url: width: 480 | image_tag: loading: 'lazy', alt: '' }}
+      {% endif %}
+      {{ product.title | escape }}
+    </a>
+    <p>{% if product.price_varies %}{% assign price = product.price | money_with_currency %}{{ 'luxo.card.from_price' | t: price: price }}{% else %}{{ product.price | money_with_currency }}{% endif %}</p>
+    {% assign level = product.metafields.custom.compression.value %}
+    {% if level == blank %}
+      {% for group in product.collections %}
+        {% case group.handle %}
+          {% when 'fajas-de-maxima-compresion' %}{% assign level = 'luxo.home.high' | t %}{% break %}
+          {% when 'fajas-de-mediana-compresion' %}{% assign level = 'luxo.home.daily' | t %}{% break %}
+        {% endcase %}
+      {% endfor %}
+    {% endif %}
+    {% if level != blank %}<p>{{ level | escape }}</p>{% endif %}
+    {% for option in product.options_with_values %}
+      {% assign name = option.name | handleize %}
+      {% if name == 'talla' or name == 'size' or name == 'tamano' %}
+        <p>{{ 'luxo.shop.sizes' | t }} · {{ option.values | join: ', ' | escape }}</p>
+      {% endif %}
+    {% endfor %}
+  </article>
+{% endif %}

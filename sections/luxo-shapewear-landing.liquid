@@ -1,3 +1,7 @@
+{%- liquid
+  assign intro = section.blocks | where: 'type', 'intro' | first
+  assign editorial = section.blocks | where: 'type', 'editorial' | first
+-%}
 {% liquid
   assign trust_blocks = section.blocks | where: 'type', 'trust_item'
   assign benefit_blocks = section.blocks | where: 'type', 'benefit'
@@ -23,7 +27,7 @@
 
   assign products_anchor = '#lb-products-' | append: section.id
 
-  assign hero_primary_href = section.settings.hero_primary_url
+  assign hero_primary_href = intro.settings.hero_primary_url
   if hero_primary_href == blank and promo_collection != blank
     assign hero_primary_href = promo_collection.url
   endif
@@ -31,9 +35,9 @@
     assign hero_primary_href = products_anchor
   endif
 
-  assign contact_fallback_href = section.settings.header_cta_url
+  assign contact_fallback_href = intro.settings.header_cta_url
 
-  assign hero_secondary_href = section.settings.hero_secondary_url
+  assign hero_secondary_href = intro.settings.hero_secondary_url
   if hero_secondary_href == blank and contact_fallback_href != blank
     assign hero_secondary_href = contact_fallback_href
   endif
@@ -41,12 +45,12 @@
     assign hero_secondary_href = products_anchor
   endif
 
-  assign final_primary_href = section.settings.final_primary_url
+  assign final_primary_href = editorial.settings.final_primary_url
   if final_primary_href == blank
     assign final_primary_href = hero_primary_href
   endif
 
-  assign final_secondary_href = section.settings.final_secondary_url
+  assign final_secondary_href = editorial.settings.final_secondary_url
   if final_secondary_href == blank and contact_fallback_href != blank
     assign final_secondary_href = contact_fallback_href
   endif
@@ -67,7 +71,7 @@
     assign collection_cta_secondary_href = products_anchor
   endif
 
-  assign sticky_mobile_href = section.settings.sticky_mobile_url
+  assign sticky_mobile_href = editorial.settings.sticky_mobile_url
   if sticky_mobile_href == blank
     assign sticky_mobile_href = hero_primary_href
   endif
@@ -988,7 +992,7 @@
 
     @media (max-width: 749px) {
       #luxo-landing-{{ section.id }} {
-        {% if section.settings.show_sticky_mobile_cta %}
+        {% if editorial.settings.show_sticky_mobile_cta %}
           padding-bottom: calc(var(--lb-outer-bottom) + 92px);
         {% endif %}
       }
@@ -1116,37 +1120,37 @@
     }
   </style>
 
-  {% if section.settings.show_campaign_notice and section.settings.campaign_notice_text != blank %}
+  {% if intro.settings.show_campaign_notice and intro.settings.campaign_notice_text != blank %}
     <div class="lb-notice">
       <div class="lb-wrap">
-        <div class="lb-notice-inner">{{ section.settings.campaign_notice_text }}</div>
+        <div class="lb-notice-inner">{{ intro.settings.campaign_notice_text }}</div>
       </div>
     </div>
   {% endif %}
 
-  {% if section.settings.show_inner_header %}
+  {% if intro.settings.show_inner_header %}
     <div class="lb-inner-header">
       <div class="lb-wrap">
         <div class="lb-header-row">
           <div class="lb-header-left">
-            {% if section.settings.brand_name != blank %}
-              <div class="lb-brand">{{ section.settings.brand_name }}</div>
+            {% if intro.settings.brand_name != blank %}
+              <div class="lb-brand">{{ intro.settings.brand_name }}</div>
             {% endif %}
           </div>
 
           <div class="lb-header-center">
-            {% if section.settings.header_micro_text != blank %}
-              <div class="lb-header-micro">{{ section.settings.header_micro_text }}</div>
+            {% if intro.settings.header_micro_text != blank %}
+              <div class="lb-header-micro">{{ intro.settings.header_micro_text }}</div>
             {% endif %}
           </div>
 
           <div class="lb-header-right">
-            {% if section.settings.size_guide_label != blank and section.settings.size_guide_url != blank %}
-              <a class="lb-menu-link" href="{{ section.settings.size_guide_url }}">{{ section.settings.size_guide_label }}</a>
+            {% if intro.settings.size_guide_label != blank and intro.settings.size_guide_url != blank %}
+              <a class="lb-menu-link" href="{{ intro.settings.size_guide_url }}">{{ intro.settings.size_guide_label }}</a>
             {% endif %}
 
-            {% if section.settings.header_cta_label != blank and section.settings.header_cta_url != blank %}
-              <a class="lb-btn lb-btn-primary" href="{{ section.settings.header_cta_url }}">{{ section.settings.header_cta_label }}</a>
+            {% if intro.settings.header_cta_label != blank and intro.settings.header_cta_url != blank %}
+              <a class="lb-btn lb-btn-primary" href="{{ intro.settings.header_cta_url }}">{{ intro.settings.header_cta_label }}</a>
             {% endif %}
           </div>
         </div>
@@ -1154,49 +1158,50 @@
     </div>
   {% endif %}
 
+  {% if intro %}
   <div class="lb-wrap">
-    <div class="lb-hero">
+    <div class="lb-hero" {{ intro.shopify_attributes }}>
       <div class="lb-hero-grid">
         <div class="lb-hero-content">
-          {% if section.settings.hero_badge_text != blank %}
-            <span class="lb-eyebrow">{{ section.settings.hero_badge_text }}</span>
+          {% if intro.settings.hero_badge_text != blank %}
+            <span class="lb-eyebrow">{{ intro.settings.hero_badge_text }}</span>
           {% endif %}
 
           <h1 class="lb-hero-title">
-            {% if section.settings.hero_heading_top != blank %}{{ section.settings.hero_heading_top }}<br>{% endif %}
-            {% if section.settings.hero_heading_accent != blank %}<span class="lb-accent">{{ section.settings.hero_heading_accent }}</span>{% endif %}
-            {% if section.settings.hero_heading_after_accent != blank %} {{ section.settings.hero_heading_after_accent }}{% endif %}
-            {% if section.settings.hero_heading_bottom != blank %}<br>{{ section.settings.hero_heading_bottom }}{% endif %}
+            {% if intro.settings.hero_heading_top != blank %}{{ intro.settings.hero_heading_top }}<br>{% endif %}
+            {% if intro.settings.hero_heading_accent != blank %}<span class="lb-accent">{{ intro.settings.hero_heading_accent }}</span>{% endif %}
+            {% if intro.settings.hero_heading_after_accent != blank %} {{ intro.settings.hero_heading_after_accent }}{% endif %}
+            {% if intro.settings.hero_heading_bottom != blank %}<br>{{ intro.settings.hero_heading_bottom }}{% endif %}
           </h1>
 
-          {% if section.settings.hero_text != blank %}
-            <div class="lb-copy lb-rte">{{ section.settings.hero_text }}</div>
+          {% if intro.settings.hero_text != blank %}
+            <div class="lb-copy lb-rte">{{ intro.settings.hero_text }}</div>
           {% endif %}
 
           <div class="lb-hero-actions">
-            {% if section.settings.hero_primary_label != blank and hero_primary_href != blank %}
-              <a class="lb-btn lb-btn-primary" href="{{ hero_primary_href }}">{{ section.settings.hero_primary_label }}</a>
+            {% if intro.settings.hero_primary_label != blank and hero_primary_href != blank %}
+              <a class="lb-btn lb-btn-primary" href="{{ hero_primary_href }}">{{ intro.settings.hero_primary_label }}</a>
             {% endif %}
 
-            {% if section.settings.hero_secondary_label != blank and hero_secondary_href != blank %}
-              <a class="lb-btn lb-btn-secondary" href="{{ hero_secondary_href }}">{{ section.settings.hero_secondary_label }}</a>
+            {% if intro.settings.hero_secondary_label != blank and hero_secondary_href != blank %}
+              <a class="lb-btn lb-btn-secondary" href="{{ hero_secondary_href }}">{{ intro.settings.hero_secondary_label }}</a>
             {% endif %}
           </div>
 
-          {% if section.settings.hero_support_text != blank %}
-            <div class="lb-hero-support">{{ section.settings.hero_support_text }}</div>
+          {% if intro.settings.hero_support_text != blank %}
+            <div class="lb-hero-support">{{ intro.settings.hero_support_text }}</div>
           {% endif %}
 
-          {% if section.settings.hero_micro_1 != blank or section.settings.hero_micro_2 != blank or section.settings.hero_micro_3 != blank %}
+          {% if intro.settings.hero_micro_1 != blank or intro.settings.hero_micro_2 != blank or intro.settings.hero_micro_3 != blank %}
             <div class="lb-micro-list">
-              {% if section.settings.hero_micro_1 != blank %}
-                <div class="lb-micro-item">{{ section.settings.hero_micro_1 }}</div>
+              {% if intro.settings.hero_micro_1 != blank %}
+                <div class="lb-micro-item">{{ intro.settings.hero_micro_1 }}</div>
               {% endif %}
-              {% if section.settings.hero_micro_2 != blank %}
-                <div class="lb-micro-item">{{ section.settings.hero_micro_2 }}</div>
+              {% if intro.settings.hero_micro_2 != blank %}
+                <div class="lb-micro-item">{{ intro.settings.hero_micro_2 }}</div>
               {% endif %}
-              {% if section.settings.hero_micro_3 != blank %}
-                <div class="lb-micro-item">{{ section.settings.hero_micro_3 }}</div>
+              {% if intro.settings.hero_micro_3 != blank %}
+                <div class="lb-micro-item">{{ intro.settings.hero_micro_3 }}</div>
               {% endif %}
             </div>
           {% endif %}
@@ -1204,28 +1209,28 @@
 
         <div class="lb-hero-media">
           <div class="lb-hero-image-shell">
-            {% if section.settings.hero_image != blank %}
+            {% if intro.settings.hero_image != blank %}
               {{
-                section.settings.hero_image
+                intro.settings.hero_image
                 | image_url: width: 1600
                 | image_tag:
                   loading: 'eager',
                   widths: '375, 550, 750, 1100, 1400, 1600',
                   sizes: '(max-width: 749px) 100vw, (max-width: 989px) 100vw, 50vw',
-                  alt: section.settings.hero_image_alt | escape
+                  alt: intro.settings.hero_image_alt | escape
               }}
             {% else %}
               <div class="lb-empty-image">Imagen principal</div>
             {% endif %}
           </div>
 
-          {% if section.settings.show_hero_float_card %}
+          {% if intro.settings.show_hero_float_card %}
             <div class="lb-float-card">
-              {% if section.settings.hero_float_title != blank %}
-                <p class="lb-float-card-title">{{ section.settings.hero_float_title }}</p>
+              {% if intro.settings.hero_float_title != blank %}
+                <p class="lb-float-card-title">{{ intro.settings.hero_float_title }}</p>
               {% endif %}
-              {% if section.settings.hero_float_text != blank %}
-                <div class="lb-float-card-copy">{{ section.settings.hero_float_text }}</div>
+              {% if intro.settings.hero_float_text != blank %}
+                <div class="lb-float-card-copy">{{ intro.settings.hero_float_text }}</div>
               {% endif %}
             </div>
           {% endif %}
@@ -1233,6 +1238,8 @@
       </div>
     </div>
   </div>
+
+  {% endif %}
 
   {% if trust_blocks.size > 0 %}
     <div class="lb-trust-bar">
@@ -1299,240 +1306,7 @@
         <div class="lb-collection-description">{{ collection_description }}</div>
       {% endif %}
 
-      {% if use_collection_products %}
-        <div class="lb-products-wrap">
-          <div class="lb-products">
-            {% if section.settings.show_all_collection_products %}
-              {% for product in promo_collection.products %}
-                {% liquid
-                  assign badge_text = blank
-                  assign caption_text = product.type
-                  if caption_text == blank
-                    assign caption_text = section.settings.default_product_caption
-                  endif
-
-                  if product.available == false
-                    assign badge_text = 'Agotado'
-                  elsif product.compare_at_price > product.price and section.settings.show_sale_badge
-                    assign badge_text = 'Oferta'
-                  endif
-                %}
-
-                <div class="lb-product">
-                  <div class="lb-card-image">
-                    {% if badge_text != blank %}
-                      <div class="lb-badge {% if badge_text == 'Oferta' %}lb-badge-sale{% endif %}">{{ badge_text }}</div>
-                    {% endif %}
-
-                    {% if product.featured_image != blank %}
-                      {{
-                        product.featured_image
-                        | image_url: width: 900
-                        | image_tag:
-                          loading: 'lazy',
-                          widths: '375, 550, 750, 900',
-                          sizes: '(max-width: 749px) 84vw, (max-width: 989px) 50vw, 25vw',
-                          alt: product.title | escape
-                      }}
-                    {% else %}
-                      <div class="lb-empty-image">Imagen de producto</div>
-                    {% endif %}
-                  </div>
-
-                  <div class="lb-product-meta">
-                    <div class="lb-product-info">
-                      <h3 class="lb-product-title">{{ product.title }}</h3>
-                      {% if caption_text != blank %}
-                        <div class="lb-caption">{{ caption_text }}</div>
-                      {% endif %}
-                    </div>
-
-                    <div class="lb-price-wrap">
-                      {% if product.compare_at_price > product.price and section.settings.show_compare_price %}
-                        <div class="lb-compare-price">{{ product.compare_at_price | money }}</div>
-                      {% endif %}
-                      <div class="lb-price">{{ product.price | money }}</div>
-                    </div>
-                  </div>
-
-                  <div class="lb-product-footer">
-                    {% if section.settings.product_button_label != blank %}
-                      <a class="lb-btn lb-btn-primary" href="{{ product.url }}">{{ section.settings.product_button_label }}</a>
-                    {% endif %}
-                  </div>
-                </div>
-              {% endfor %}
-            {% else %}
-              {% for product in promo_collection.products limit: section.settings.collection_products_limit %}
-                {% liquid
-                  assign badge_text = blank
-                  assign caption_text = product.type
-                  if caption_text == blank
-                    assign caption_text = section.settings.default_product_caption
-                  endif
-
-                  if product.available == false
-                    assign badge_text = 'Agotado'
-                  elsif product.compare_at_price > product.price and section.settings.show_sale_badge
-                    assign badge_text = 'Oferta'
-                  endif
-                %}
-
-                <div class="lb-product">
-                  <div class="lb-card-image">
-                    {% if badge_text != blank %}
-                      <div class="lb-badge {% if badge_text == 'Oferta' %}lb-badge-sale{% endif %}">{{ badge_text }}</div>
-                    {% endif %}
-
-                    {% if product.featured_image != blank %}
-                      {{
-                        product.featured_image
-                        | image_url: width: 900
-                        | image_tag:
-                          loading: 'lazy',
-                          widths: '375, 550, 750, 900',
-                          sizes: '(max-width: 749px) 84vw, (max-width: 989px) 50vw, 25vw',
-                          alt: product.title | escape
-                      }}
-                    {% else %}
-                      <div class="lb-empty-image">Imagen de producto</div>
-                    {% endif %}
-                  </div>
-
-                  <div class="lb-product-meta">
-                    <div class="lb-product-info">
-                      <h3 class="lb-product-title">{{ product.title }}</h3>
-                      {% if caption_text != blank %}
-                        <div class="lb-caption">{{ caption_text }}</div>
-                      {% endif %}
-                    </div>
-
-                    <div class="lb-price-wrap">
-                      {% if product.compare_at_price > product.price and section.settings.show_compare_price %}
-                        <div class="lb-compare-price">{{ product.compare_at_price | money }}</div>
-                      {% endif %}
-                      <div class="lb-price">{{ product.price | money }}</div>
-                    </div>
-                  </div>
-
-                  <div class="lb-product-footer">
-                    {% if section.settings.product_button_label != blank %}
-                      <a class="lb-btn lb-btn-primary" href="{{ product.url }}">{{ section.settings.product_button_label }}</a>
-                    {% endif %}
-                  </div>
-                </div>
-              {% endfor %}
-            {% endif %}
-          </div>
-        </div>
-      {% elsif product_blocks.size > 0 %}
-        <div class="lb-products-wrap">
-          <div class="lb-products">
-            {% for block in product_blocks %}
-              {% liquid
-                assign chosen_product = block.settings.product
-                assign card_title = block.settings.title
-                assign card_desc = block.settings.caption
-                assign card_url = block.settings.url
-                assign card_price = block.settings.price_text
-                assign card_image = block.settings.image
-                assign badge_text = block.settings.badge
-                assign compare_price = blank
-
-                if chosen_product != blank
-                  if card_title == blank
-                    assign card_title = chosen_product.title
-                  endif
-
-                  if card_url == blank
-                    assign card_url = chosen_product.url
-                  endif
-
-                  if card_price == blank
-                    assign card_price = chosen_product.price | money
-                  endif
-
-                  if chosen_product.compare_at_price > chosen_product.price
-                    assign compare_price = chosen_product.compare_at_price | money
-                  endif
-
-                  if card_desc == blank
-                    assign card_desc = chosen_product.type
-                  endif
-
-                  if card_desc == blank
-                    assign card_desc = section.settings.default_product_caption
-                  endif
-
-                  if card_image == blank and chosen_product.featured_image != blank
-                    assign card_image = chosen_product.featured_image
-                  endif
-
-                  if badge_text == blank
-                    if chosen_product.available == false
-                      assign badge_text = 'Agotado'
-                    elsif chosen_product.compare_at_price > chosen_product.price and section.settings.show_sale_badge
-                      assign badge_text = 'Oferta'
-                    endif
-                  endif
-                endif
-              %}
-
-              <div class="lb-product" {{ block.shopify_attributes }}>
-                <div class="lb-card-image">
-                  {% if badge_text != blank %}
-                    <div class="lb-badge {% if badge_text == 'Oferta' %}lb-badge-sale{% endif %}">{{ badge_text }}</div>
-                  {% endif %}
-
-                  {% if card_image != blank %}
-                    {{
-                      card_image
-                      | image_url: width: 900
-                      | image_tag:
-                        loading: 'lazy',
-                        widths: '375, 550, 750, 900',
-                        sizes: '(max-width: 749px) 84vw, (max-width: 989px) 50vw, 25vw',
-                        alt: card_title | escape
-                    }}
-                  {% else %}
-                    <div class="lb-empty-image">Imagen de producto</div>
-                  {% endif %}
-                </div>
-
-                <div class="lb-product-meta">
-                  <div class="lb-product-info">
-                    {% if card_title != blank %}
-                      <h3 class="lb-product-title">{{ card_title }}</h3>
-                    {% endif %}
-                    {% if card_desc != blank %}
-                      <div class="lb-caption">{{ card_desc }}</div>
-                    {% endif %}
-                  </div>
-
-                  <div class="lb-price-wrap">
-                    {% if compare_price != blank and section.settings.show_compare_price %}
-                      <div class="lb-compare-price">{{ compare_price }}</div>
-                    {% endif %}
-                    {% if card_price != blank %}
-                      <div class="lb-price">{{ card_price }}</div>
-                    {% endif %}
-                  </div>
-                </div>
-
-                <div class="lb-product-footer">
-                  {% if block.settings.show_button and block.settings.button_label != blank and card_url != blank %}
-                    <a class="lb-btn lb-btn-primary" href="{{ card_url }}">{{ block.settings.button_label }}</a>
-                  {% endif %}
-                </div>
-              </div>
-            {% endfor %}
-          </div>
-        </div>
-      {% else %}
-        <div class="lb-empty-products">
-          {{ section.settings.empty_products_text }}
-        </div>
-      {% endif %}
+  {% render 'luxo-campaign-products', use_collection_products: use_collection_products, promo_collection: promo_collection, product_blocks: product_blocks %}
 
       {% if section.settings.show_collection_cta %}
         <div class="lb-collection-cta">
@@ -1559,19 +1333,20 @@
     </div>
   </div>
 
+  {% if editorial %}
   <div class="lb-section">
     <div class="lb-wrap">
-      <div class="lb-brand-grid">
+      <div class="lb-brand-grid" {{ editorial.shopify_attributes }}>
         <div class="lb-brand-image">
-          {% if section.settings.brand_image != blank %}
+          {% if editorial.settings.brand_image != blank %}
             {{
-              section.settings.brand_image
+              editorial.settings.brand_image
               | image_url: width: 1200
               | image_tag:
                 loading: 'lazy',
                 widths: '375, 550, 750, 1100, 1200',
                 sizes: '(max-width: 989px) 100vw, 50vw',
-                alt: section.settings.brand_title | escape
+                alt: editorial.settings.brand_title | escape
             }}
           {% else %}
             <div class="lb-empty-image">Imagen de marca</div>
@@ -1579,21 +1354,21 @@
         </div>
 
         <div class="lb-brand-copy">
-          {% if section.settings.brand_eyebrow != blank %}
-            <span class="lb-eyebrow">{{ section.settings.brand_eyebrow }}</span>
+          {% if editorial.settings.brand_eyebrow != blank %}
+            <span class="lb-eyebrow">{{ editorial.settings.brand_eyebrow }}</span>
           {% endif %}
 
-          {% if section.settings.brand_title != blank %}
-            <h2 class="lb-title">{{ section.settings.brand_title }}</h2>
+          {% if editorial.settings.brand_title != blank %}
+            <h2 class="lb-title">{{ editorial.settings.brand_title }}</h2>
           {% endif %}
 
-          {% if section.settings.brand_text != blank %}
-            <div class="lb-copy lb-rte" style="margin-top: 18px;">{{ section.settings.brand_text }}</div>
+          {% if editorial.settings.brand_text != blank %}
+            <div class="lb-copy lb-rte" style="margin-top: 18px;">{{ editorial.settings.brand_text }}</div>
           {% endif %}
 
-          {% if section.settings.brand_button_label != blank and section.settings.brand_button_url != blank %}
+          {% if editorial.settings.brand_button_label != blank and editorial.settings.brand_button_url != blank %}
             <div style="margin-top: 24px;">
-              <a class="lb-btn lb-btn-primary" href="{{ section.settings.brand_button_url }}">{{ section.settings.brand_button_label }}</a>
+              <a class="lb-btn lb-btn-primary" href="{{ editorial.settings.brand_button_url }}">{{ editorial.settings.brand_button_label }}</a>
             </div>
           {% endif %}
         </div>
@@ -1601,18 +1376,20 @@
     </div>
   </div>
 
+  {% endif %}
+
   {% if testimonial_blocks.size > 0 %}
     <div class="lb-section">
       <div class="lb-wrap">
         <div class="lb-center">
-          {% if section.settings.testimonials_eyebrow != blank %}
-            <span class="lb-eyebrow">{{ section.settings.testimonials_eyebrow }}</span>
+          {% if editorial.settings.testimonials_eyebrow != blank %}
+            <span class="lb-eyebrow">{{ editorial.settings.testimonials_eyebrow }}</span>
           {% endif %}
-          {% if section.settings.testimonials_title != blank %}
-            <h2 class="lb-title">{{ section.settings.testimonials_title }}</h2>
+          {% if editorial.settings.testimonials_title != blank %}
+            <h2 class="lb-title">{{ editorial.settings.testimonials_title }}</h2>
           {% endif %}
-          {% if section.settings.testimonials_text != blank %}
-            <div class="lb-subtitle lb-rte">{{ section.settings.testimonials_text }}</div>
+          {% if editorial.settings.testimonials_text != blank %}
+            <div class="lb-subtitle lb-rte">{{ editorial.settings.testimonials_text }}</div>
           {% endif %}
         </div>
 
@@ -1638,61 +1415,64 @@
     </div>
   {% endif %}
 
-  {% if section.settings.show_guarantee %}
+  {% if editorial.settings.show_guarantee %}
     <div class="lb-section">
       <div class="lb-wrap">
         <div class="lb-guarantee">
-          {% if section.settings.guarantee_title != blank %}
-            <h3 class="lb-guarantee-title">🛡️ {{ section.settings.guarantee_title }}</h3>
+          {% if editorial.settings.guarantee_title != blank %}
+            <h3 class="lb-guarantee-title">🛡️ {{ editorial.settings.guarantee_title }}</h3>
           {% endif %}
-          {% if section.settings.guarantee_text != blank %}
-            <p class="lb-guarantee-text">{{ section.settings.guarantee_text }}</p>
+          {% if editorial.settings.guarantee_text != blank %}
+            <p class="lb-guarantee-text">{{ editorial.settings.guarantee_text }}</p>
           {% endif %}
         </div>
       </div>
     </div>
   {% endif %}
 
+  {% if editorial %}
   <div class="lb-dark-cta">
     <div class="lb-wrap">
       <div class="lb-dark-inner">
-        {% if section.settings.final_title != blank %}
-          <h2 class="lb-dark-title">{{ section.settings.final_title | newline_to_br }}</h2>
+        {% if editorial.settings.final_title != blank %}
+          <h2 class="lb-dark-title">{{ editorial.settings.final_title | newline_to_br }}</h2>
         {% endif %}
 
-        {% if section.settings.final_text != blank %}
-          <div class="lb-dark-copy lb-rte">{{ section.settings.final_text }}</div>
+        {% if editorial.settings.final_text != blank %}
+          <div class="lb-dark-copy lb-rte">{{ editorial.settings.final_text }}</div>
         {% endif %}
 
         <div class="lb-dark-actions">
-          {% if section.settings.final_primary_label != blank and final_primary_href != blank %}
-            <a class="lb-btn lb-btn-light" href="{{ final_primary_href }}">{{ section.settings.final_primary_label }}</a>
+          {% if editorial.settings.final_primary_label != blank and final_primary_href != blank %}
+            <a class="lb-btn lb-btn-light" href="{{ final_primary_href }}">{{ editorial.settings.final_primary_label }}</a>
           {% endif %}
 
-          {% if section.settings.final_secondary_label != blank and final_secondary_href != blank %}
-            <a class="lb-btn lb-btn-outline-light" href="{{ final_secondary_href }}">{{ section.settings.final_secondary_label }}</a>
+          {% if editorial.settings.final_secondary_label != blank and final_secondary_href != blank %}
+            <a class="lb-btn lb-btn-outline-light" href="{{ final_secondary_href }}">{{ editorial.settings.final_secondary_label }}</a>
           {% endif %}
         </div>
       </div>
     </div>
   </div>
 
-  {% if section.settings.show_inner_footer %}
+  {% endif %}
+
+  {% if editorial.settings.show_inner_footer %}
     <div class="lb-inner-footer">
       <div class="lb-wrap">
         <div class="lb-footer-row">
           <div>
-            {% if section.settings.footer_brand_name != blank %}
-              <div class="lb-brand">{{ section.settings.footer_brand_name }}</div>
+            {% if editorial.settings.footer_brand_name != blank %}
+              <div class="lb-brand">{{ editorial.settings.footer_brand_name }}</div>
             {% endif %}
-            {% if section.settings.footer_copy != blank %}
-              <div class="lb-footer-copy">{{ section.settings.footer_copy }}</div>
+            {% if editorial.settings.footer_copy != blank %}
+              <div class="lb-footer-copy">{{ editorial.settings.footer_copy }}</div>
             {% endif %}
           </div>
 
-          {% if section.settings.footer_menu != blank %}
+          {% if editorial.settings.footer_menu != blank %}
             <div class="lb-footer-links">
-              {% for link in section.settings.footer_menu.links %}
+              {% for link in editorial.settings.footer_menu.links %}
                 <a class="lb-footer-link" href="{{ link.url }}">{{ link.title }}</a>
               {% endfor %}
             </div>
@@ -1702,11 +1482,11 @@
     </div>
   {% endif %}
 
-  {% if section.settings.show_sticky_mobile_cta and section.settings.sticky_mobile_label != blank and sticky_mobile_href != blank %}
+  {% if editorial.settings.show_sticky_mobile_cta and editorial.settings.sticky_mobile_label != blank and sticky_mobile_href != blank %}
     <div class="lb-mobile-sticky">
       <div class="lb-mobile-sticky-inner">
         <div class="lb-mobile-sticky-note">Oferta de tiempo limitado</div>
-        <a class="lb-btn lb-btn-primary" href="{{ sticky_mobile_href }}">{{ section.settings.sticky_mobile_label }}</a>
+        <a class="lb-btn lb-btn-primary" href="{{ sticky_mobile_href }}">{{ editorial.settings.sticky_mobile_label }}</a>
       </div>
     </div>
   {% endif %}
@@ -1718,58 +1498,6 @@
   "tag": "section",
   "class": "section-luxo-landing-shapewear",
   "settings": [
-    {
-      "type": "checkbox",
-      "id": "show_campaign_notice",
-      "label": "Mostrar franja superior",
-      "default": true
-    },
-    {
-      "type": "text",
-      "id": "campaign_notice_text",
-      "label": "Texto franja superior",
-      "default": "🚚 Envío rápido • 🔒 Compra segura • 💬 Atención personalizada"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_inner_header",
-      "label": "Mostrar header interno",
-      "default": true
-    },
-    {
-      "type": "text",
-      "id": "brand_name",
-      "label": "Marca en header",
-      "default": "Luxo Boutique"
-    },
-    {
-      "type": "text",
-      "id": "header_micro_text",
-      "label": "Texto central del header",
-      "default": "Resultados reales en mujeres reales"
-    },
-    {
-      "type": "text",
-      "id": "size_guide_label",
-      "label": "Texto enlace guía de tallas",
-      "default": "Guía de tallas"
-    },
-    {
-      "type": "url",
-      "id": "size_guide_url",
-      "label": "URL guía de tallas"
-    },
-    {
-      "type": "text",
-      "id": "header_cta_label",
-      "label": "Texto CTA header",
-      "default": "Hablar por WhatsApp"
-    },
-    {
-      "type": "url",
-      "id": "header_cta_url",
-      "label": "URL CTA header"
-    },
     {
       "type": "collection",
       "id": "promo_collection",
@@ -1874,116 +1602,6 @@
     },
     {
       "type": "text",
-      "id": "hero_badge_text",
-      "label": "Badge superior del hero",
-      "default": "⏳ Oferta por tiempo limitado o hasta agotar existencias"
-    },
-    {
-      "type": "text",
-      "id": "hero_heading_top",
-      "label": "Hero línea superior",
-      "default": "🔥 50% OFF HOY –"
-    },
-    {
-      "type": "text",
-      "id": "hero_heading_accent",
-      "label": "Hero palabra destacada",
-      "default": "MOLDEA TU FIGURA"
-    },
-   {
-      "type": "text",
-      "id": "hero_heading_after_accent",
-      "label": "Hero texto después de la palabra destacada"
-    },
-    {
-      "type": "text",
-      "id": "hero_heading_bottom",
-      "label": "Hero línea inferior",
-      "default": "AL INSTANTE"
-    },
-    {
-      "type": "richtext",
-      "id": "hero_text",
-      "label": "Texto hero",
-      "default": "<p>Fajas colombianas de alta compresión que reducen cintura, estilizan tu silueta y te hacen ver increíble desde el primer uso.</p>"
-    },
-    {
-      "type": "text",
-      "id": "hero_support_text",
-      "label": "Texto pequeño bajo CTAs",
-      "default": "Compra segura • Atención por WhatsApp"
-    },
-    {
-      "type": "image_picker",
-      "id": "hero_image",
-      "label": "Imagen hero"
-    },
-    {
-      "type": "text",
-      "id": "hero_image_alt",
-      "label": "Alt imagen hero",
-      "default": "Mujer usando faja colombiana Luxo"
-    },
-    {
-      "type": "text",
-      "id": "hero_primary_label",
-      "label": "Botón principal hero",
-      "default": "👉 QUIERO MI FAJA CON DESCUENTO"
-    },
-    {
-      "type": "url",
-      "id": "hero_primary_url",
-      "label": "URL botón principal hero"
-    },
-    {
-      "type": "text",
-      "id": "hero_secondary_label",
-      "label": "Botón secundario hero",
-      "default": "Asesoría por WhatsApp"
-    },
-    {
-      "type": "url",
-      "id": "hero_secondary_url",
-      "label": "URL botón secundario hero"
-    },
-    {
-      "type": "text",
-      "id": "hero_micro_1",
-      "label": "Micro beneficio 1",
-      "default": "Efecto inmediato"
-    },
-    {
-      "type": "text",
-      "id": "hero_micro_2",
-      "label": "Micro beneficio 2",
-      "default": "Alta compresión"
-    },
-    {
-      "type": "text",
-      "id": "hero_micro_3",
-      "label": "Micro beneficio 3",
-      "default": "No se marca"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_hero_float_card",
-      "label": "Mostrar tarjeta flotante del hero",
-      "default": true
-    },
-    {
-      "type": "text",
-      "id": "hero_float_title",
-      "label": "Título tarjeta flotante",
-      "default": "Resultados"
-    },
-    {
-      "type": "text",
-      "id": "hero_float_text",
-      "label": "Texto tarjeta flotante",
-      "default": "Desde la primera postura"
-    },
-    {
-      "type": "text",
       "id": "benefits_eyebrow",
       "label": "Eyebrow beneficios",
       "default": "Por qué elegirnos"
@@ -2016,150 +1634,6 @@
       "type": "url",
       "id": "products_link_url",
       "label": "URL ver todo"
-    },
-    {
-      "type": "text",
-      "id": "brand_eyebrow",
-      "label": "Eyebrow bloque marca"
-      
-    },
-    {
-      "type": "text",
-      "id": "brand_title",
-      "label": "Título bloque marca",
-      "default": "RESULTADOS REALES EN MUJERES REALES"
-    },
-    {
-      "type": "richtext",
-      "id": "brand_text",
-      "label": "Texto bloque marca",
-      "default": "<p>Mira cómo nuestras fajas transforman la figura en segundos 👇</p>"
-    },
-    {
-      "type": "image_picker",
-      "id": "brand_image",
-      "label": "Imagen bloque marca"
-    },
-    {
-      "type": "text",
-      "id": "brand_button_label",
-      "label": "Texto botón bloque marca",
-      "default": "Ver mis opciones"
-    },
-    {
-      "type": "url",
-      "id": "brand_button_url",
-      "label": "URL botón bloque marca"
-    },
-    {
-      "type": "text",
-      "id": "testimonials_eyebrow",
-      "label": "Eyebrow testimonios",
-      "default": "Casos de éxito"
-    },
-    {
-      "type": "text",
-      "id": "testimonials_title",
-      "label": "Título testimonios",
-      "default": "+1000 MUJERES YA TRANSFORMARON SU FIGURA"
-    },
-    {
-      "type": "richtext",
-      "id": "testimonials_text",
-      "label": "Texto testimonios"
-     
-    },
-    {
-      "type": "checkbox",
-      "id": "show_guarantee",
-      "label": "Mostrar sección de Garantía",
-      "default": true
-    },
-    {
-      "type": "text",
-      "id": "guarantee_title",
-      "label": "Título Garantía",
-      "default": "COMPRA SIN RIESGO"
-    },
-    {
-      "type": "text",
-      "id": "guarantee_text",
-      "label": "Texto Garantía",
-      "default": "Pruébala por 7 días. Si no te encanta cómo te hace ver, te devolvemos tu dinero."
-    },
-    {
-      "type": "textarea",
-      "id": "final_title",
-      "label": "Título CTA final",
-      "default": "No necesitas esperar para sentirte\nincreíble con tu cuerpo"
-    },
-    {
-      "type": "richtext",
-      "id": "final_text",
-      "label": "Texto CTA final",
-      "default": "<p>Ordena hoy y aprovecha el descuento antes de que se agoten.</p>"
-    },
-    {
-      "type": "text",
-      "id": "final_primary_label",
-      "label": "Botón principal CTA final",
-      "default": "👉 QUIERO MI FAJA CON DESCUENTO"
-    },
-    {
-      "type": "url",
-      "id": "final_primary_url",
-      "label": "URL botón principal CTA final"
-    },
-    {
-      "type": "text",
-      "id": "final_secondary_label",
-      "label": "Botón secundario CTA final",
-      "default": "Hablar por WhatsApp"
-    },
-    {
-      "type": "url",
-      "id": "final_secondary_url",
-      "label": "URL botón secundario CTA final"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_sticky_mobile_cta",
-      "label": "Mostrar CTA sticky en mobile",
-      "default": true
-    },
-    {
-      "type": "text",
-      "id": "sticky_mobile_label",
-      "label": "Texto CTA sticky mobile",
-      "default": "👉 QUIERO MI FAJA CON DESCUENTO"
-    },
-    {
-      "type": "url",
-      "id": "sticky_mobile_url",
-      "label": "URL CTA sticky mobile"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_inner_footer",
-      "label": "Mostrar footer interno",
-      "default": true
-    },
-    {
-      "type": "text",
-      "id": "footer_brand_name",
-      "label": "Marca footer",
-      "default": "Luxo Boutique"
-    },
-    {
-      "type": "text",
-      "id": "footer_copy",
-      "label": "Texto footer",
-      "default": "© 2026 Luxo Boutique. Todos los derechos reservados."
-    },
-    {
-      "type": "link_list",
-      "id": "footer_menu",
-      "label": "Menú footer"
     },
     {
       "type": "range",
@@ -2261,6 +1735,326 @@
     }
   ],
   "blocks": [
+    {
+      "type": "intro",
+      "name": "Portada y encabezado",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_campaign_notice",
+          "label": "Mostrar franja superior",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "campaign_notice_text",
+          "label": "Texto franja superior",
+          "default": "🚚 Envío rápido • 🔒 Compra segura • 💬 Atención personalizada"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_inner_header",
+          "label": "Mostrar header interno",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "brand_name",
+          "label": "Marca en header",
+          "default": "Luxo Boutique"
+        },
+        {
+          "type": "text",
+          "id": "header_micro_text",
+          "label": "Texto central del header",
+          "default": "Resultados reales en mujeres reales"
+        },
+        {
+          "type": "text",
+          "id": "size_guide_label",
+          "label": "Texto enlace guía de tallas",
+          "default": "Guía de tallas"
+        },
+        {
+          "type": "url",
+          "id": "size_guide_url",
+          "label": "URL guía de tallas"
+        },
+        {
+          "type": "text",
+          "id": "header_cta_label",
+          "label": "Texto CTA header",
+          "default": "Hablar por WhatsApp"
+        },
+        {
+          "type": "url",
+          "id": "header_cta_url",
+          "label": "URL CTA header"
+        },
+        {
+          "type": "text",
+          "id": "hero_badge_text",
+          "label": "Badge superior del hero",
+          "default": "⏳ Oferta por tiempo limitado o hasta agotar existencias"
+        },
+        {
+          "type": "text",
+          "id": "hero_heading_top",
+          "label": "Hero línea superior",
+          "default": "🔥 50% OFF HOY –"
+        },
+        {
+          "type": "text",
+          "id": "hero_heading_accent",
+          "label": "Hero palabra destacada",
+          "default": "MOLDEA TU FIGURA"
+        },
+        {
+          "type": "text",
+          "id": "hero_heading_after_accent",
+          "label": "Hero texto después de la palabra destacada"
+        },
+        {
+          "type": "text",
+          "id": "hero_heading_bottom",
+          "label": "Hero línea inferior",
+          "default": "AL INSTANTE"
+        },
+        {
+          "type": "richtext",
+          "id": "hero_text",
+          "label": "Texto hero",
+          "default": "<p>Fajas colombianas de alta compresión que reducen cintura, estilizan tu silueta y te hacen ver increíble desde el primer uso.</p>"
+        },
+        {
+          "type": "text",
+          "id": "hero_support_text",
+          "label": "Texto pequeño bajo CTAs",
+          "default": "Compra segura • Atención por WhatsApp"
+        },
+        {
+          "type": "image_picker",
+          "id": "hero_image",
+          "label": "Imagen hero"
+        },
+        {
+          "type": "text",
+          "id": "hero_image_alt",
+          "label": "Alt imagen hero",
+          "default": "Mujer usando faja colombiana Luxo"
+        },
+        {
+          "type": "text",
+          "id": "hero_primary_label",
+          "label": "Botón principal hero",
+          "default": "👉 QUIERO MI FAJA CON DESCUENTO"
+        },
+        {
+          "type": "url",
+          "id": "hero_primary_url",
+          "label": "URL botón principal hero"
+        },
+        {
+          "type": "text",
+          "id": "hero_secondary_label",
+          "label": "Botón secundario hero",
+          "default": "Asesoría por WhatsApp"
+        },
+        {
+          "type": "url",
+          "id": "hero_secondary_url",
+          "label": "URL botón secundario hero"
+        },
+        {
+          "type": "text",
+          "id": "hero_micro_1",
+          "label": "Micro beneficio 1",
+          "default": "Efecto inmediato"
+        },
+        {
+          "type": "text",
+          "id": "hero_micro_2",
+          "label": "Micro beneficio 2",
+          "default": "Alta compresión"
+        },
+        {
+          "type": "text",
+          "id": "hero_micro_3",
+          "label": "Micro beneficio 3",
+          "default": "No se marca"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_hero_float_card",
+          "label": "Mostrar tarjeta flotante del hero",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "hero_float_title",
+          "label": "Título tarjeta flotante",
+          "default": "Resultados"
+        },
+        {
+          "type": "text",
+          "id": "hero_float_text",
+          "label": "Texto tarjeta flotante",
+          "default": "Desde la primera postura"
+        }
+      ]
+    },
+    {
+      "type": "editorial",
+      "name": "Marca y cierre",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "brand_eyebrow",
+          "label": "Eyebrow bloque marca"
+
+        },
+        {
+          "type": "text",
+          "id": "brand_title",
+          "label": "Título bloque marca",
+          "default": "RESULTADOS REALES EN MUJERES REALES"
+        },
+        {
+          "type": "richtext",
+          "id": "brand_text",
+          "label": "Texto bloque marca",
+          "default": "<p>Mira cómo nuestras fajas transforman la figura en segundos 👇</p>"
+        },
+        {
+          "type": "image_picker",
+          "id": "brand_image",
+          "label": "Imagen bloque marca"
+        },
+        {
+          "type": "text",
+          "id": "brand_button_label",
+          "label": "Texto botón bloque marca",
+          "default": "Ver mis opciones"
+        },
+        {
+          "type": "url",
+          "id": "brand_button_url",
+          "label": "URL botón bloque marca"
+        },
+        {
+          "type": "text",
+          "id": "testimonials_eyebrow",
+          "label": "Eyebrow testimonios",
+          "default": "Casos de éxito"
+        },
+        {
+          "type": "text",
+          "id": "testimonials_title",
+          "label": "Título testimonios",
+          "default": "+1000 MUJERES YA TRANSFORMARON SU FIGURA"
+        },
+        {
+          "type": "richtext",
+          "id": "testimonials_text",
+          "label": "Texto testimonios"
+
+        },
+        {
+          "type": "checkbox",
+          "id": "show_guarantee",
+          "label": "Mostrar sección de Garantía",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "guarantee_title",
+          "label": "Título Garantía",
+          "default": "COMPRA SIN RIESGO"
+        },
+        {
+          "type": "text",
+          "id": "guarantee_text",
+          "label": "Texto Garantía",
+          "default": "Pruébala por 7 días. Si no te encanta cómo te hace ver, te devolvemos tu dinero."
+        },
+        {
+          "type": "textarea",
+          "id": "final_title",
+          "label": "Título CTA final",
+          "default": "No necesitas esperar para sentirte\nincreíble con tu cuerpo"
+        },
+        {
+          "type": "richtext",
+          "id": "final_text",
+          "label": "Texto CTA final",
+          "default": "<p>Ordena hoy y aprovecha el descuento antes de que se agoten.</p>"
+        },
+        {
+          "type": "text",
+          "id": "final_primary_label",
+          "label": "Botón principal CTA final",
+          "default": "👉 QUIERO MI FAJA CON DESCUENTO"
+        },
+        {
+          "type": "url",
+          "id": "final_primary_url",
+          "label": "URL botón principal CTA final"
+        },
+        {
+          "type": "text",
+          "id": "final_secondary_label",
+          "label": "Botón secundario CTA final",
+          "default": "Hablar por WhatsApp"
+        },
+        {
+          "type": "url",
+          "id": "final_secondary_url",
+          "label": "URL botón secundario CTA final"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_sticky_mobile_cta",
+          "label": "Mostrar CTA sticky en mobile",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "sticky_mobile_label",
+          "label": "Texto CTA sticky mobile",
+          "default": "👉 QUIERO MI FAJA CON DESCUENTO"
+        },
+        {
+          "type": "url",
+          "id": "sticky_mobile_url",
+          "label": "URL CTA sticky mobile"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_inner_footer",
+          "label": "Mostrar footer interno",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "footer_brand_name",
+          "label": "Marca footer",
+          "default": "Luxo Boutique"
+        },
+        {
+          "type": "text",
+          "id": "footer_copy",
+          "label": "Texto footer",
+          "default": "© 2026 Luxo Boutique. Todos los derechos reservados."
+        },
+        {
+          "type": "link_list",
+          "id": "footer_menu",
+          "label": "Menú footer"
+        }
+      ]
+    },
     {
       "type": "trust_item",
       "name": "Ítem de confianza",
@@ -2381,6 +2175,12 @@
     {
       "name": "Landing Luxo colección",
       "blocks": [
+        {
+          "type": "intro"
+        },
+        {
+          "type": "editorial"
+        },
         {
           "type": "trust_item",
           "settings": {

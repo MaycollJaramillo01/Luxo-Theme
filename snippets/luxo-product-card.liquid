@@ -104,7 +104,7 @@
       </div>
 
       {%- if card_product.available -%}
-        {%- if card_product.has_only_default_variant and selected_variant != blank -%}
+        {%- if card_product.has_only_default_variant and selected_variant != blank and card_product.selling_plan_groups.size == 0 -%}
           <product-form data-hide-errors="true">
             {%- form 'product', card_product, id: card_form_id, novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
               <input type="hidden" name="id" value="{{ selected_variant.id }}">

@@ -1,3 +1,7 @@
+{%- liquid
+  assign stats = section.blocks | where: 'type', 'stats' | first
+  assign closing = section.blocks | where: 'type', 'closing' | first
+-%}
 {% comment %} Luxo Dual Dinámico — Bundle Collection Landing Page {% endcomment %}
 {%- assign section_id = 'LuxoDual-' | append: section.id -%}
 
@@ -259,15 +263,15 @@
   {%- endif -%}
 
   {%- comment -%}── ZONE 6: STATS BAR ──{%- endcomment -%}
-  {%- if section.settings.show_stats -%}
-  <section class="ld__stats color-{{ section.settings.stats_color_scheme }}">
+  {%- if stats.settings.show_stats -%}
+  <section {{ stats.shopify_attributes }} class="ld__stats color-{{ stats.settings.stats_color_scheme }}">
     <div class="ld__container">
       <ul class="ld__stats__row" role="list">
         {%- for i in (1..4) -%}
           {%- assign stat_num_key = "stat_" | append: i | append: "_number" -%}
           {%- assign stat_lbl_key = "stat_" | append: i | append: "_label" -%}
-          {%- assign stat_num = section.settings[stat_num_key] -%}
-          {%- assign stat_lbl = section.settings[stat_lbl_key] -%}
+          {%- assign stat_num = stats.settings[stat_num_key] -%}
+          {%- assign stat_lbl = stats.settings[stat_lbl_key] -%}
           {%- if stat_num != blank or stat_lbl != blank -%}
           <li class="ld__stat">
             {%- if stat_num != blank -%}<span class="ld__stat__num">{{ stat_num }}</span>{%- endif -%}
@@ -281,19 +285,19 @@
   {%- endif -%}
 
   {%- comment -%}── ZONE 7: FINAL CTA ──{%- endcomment -%}
-  {%- if section.settings.show_final_cta -%}
-  <section class="ld__final-cta">
+  {%- if closing.settings.show_final_cta -%}
+  <section class="ld__final-cta" {{ closing.shopify_attributes }}>
     <div class="ld__container ld__final-cta__inner">
-      {%- if section.settings.final_cta_eyebrow != blank -%}<p class="ld__final-cta__eyebrow">{{ section.settings.final_cta_eyebrow }}</p>{%- endif -%}
-      {%- if section.settings.final_cta_heading != blank -%}<h2 class="ld__final-cta__heading">{{ section.settings.final_cta_heading }}</h2>{%- endif -%}
-      {%- if section.settings.final_cta_sub != blank -%}<p class="ld__final-cta__sub">{{ section.settings.final_cta_sub }}</p>{%- endif -%}
+      {%- if closing.settings.final_cta_eyebrow != blank -%}<p class="ld__final-cta__eyebrow">{{ closing.settings.final_cta_eyebrow }}</p>{%- endif -%}
+      {%- if closing.settings.final_cta_heading != blank -%}<h2 class="ld__final-cta__heading">{{ closing.settings.final_cta_heading }}</h2>{%- endif -%}
+      {%- if closing.settings.final_cta_sub != blank -%}<p class="ld__final-cta__sub">{{ closing.settings.final_cta_sub }}</p>{%- endif -%}
       <div class="ld__final-cta__btns">
-        {%- if section.settings.final_cta1_label != blank -%}
-          <a href="{{ section.settings.final_cta1_url }}" class="ld__btn ld__btn--white">{{ section.settings.final_cta1_label }}</a>
+        {%- if closing.settings.final_cta1_label != blank -%}
+          <a href="{{ closing.settings.final_cta1_url }}" class="ld__btn ld__btn--white">{{ closing.settings.final_cta1_label }}</a>
         {%- endif -%}
-        {%- if section.settings.final_cta2_label != blank -%}
-          <a href="{{ section.settings.final_cta2_url }}" class="ld__btn ld__btn--outline-white">
-            {{ section.settings.final_cta2_label }}
+        {%- if closing.settings.final_cta2_label != blank -%}
+          <a href="{{ closing.settings.final_cta2_url }}" class="ld__btn ld__btn--outline-white">
+            {{ closing.settings.final_cta2_label }}
             <svg class="ld__btn__arrow" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 6h8M6 2l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
         {%- endif -%}
@@ -503,7 +507,7 @@
     if (!id) return;
     var original = btn.textContent;
     btn.textContent = "Agregando...";
-    fetch("/cart/add.js", {
+    fetch(window.Shopify.routes.root + "cart/add.js", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
       body: JSON.stringify({ id: id, quantity: 1 })
@@ -565,29 +569,41 @@
     { "type": "text", "id": "spotlight_eyebrow", "label": "Eyebrow", "default": "Destacado" },
     { "type": "textarea", "id": "spotlight_desc", "label": "Descripcion personalizada" },
     { "type": "text", "id": "spotlight_cta_label", "label": "Texto CTA", "default": "Ver producto" },
-    { "type": "select", "id": "spotlight_color_scheme", "label": "Color scheme", "options": [{ "value": "scheme-1", "label": "Scheme 1" }, { "value": "scheme-2", "label": "Scheme 2" }], "default": "scheme-1" },
-    { "type": "header", "content": "Estadisticas" },
-    { "type": "checkbox", "id": "show_stats", "label": "Mostrar estadisticas", "default": true },
-    { "type": "text", "id": "stat_1_number", "label": "Estadistica 1 Numero", "default": "+10K" },
-    { "type": "text", "id": "stat_1_label",  "label": "Estadistica 1 Label",  "default": "Clientes felices" },
-    { "type": "text", "id": "stat_2_number", "label": "Estadistica 2 Numero", "default": "4.9" },
-    { "type": "text", "id": "stat_2_label",  "label": "Estadistica 2 Label",  "default": "Calificacion promedio" },
-    { "type": "text", "id": "stat_3_number", "label": "Estadistica 3 Numero", "default": "30%" },
-    { "type": "text", "id": "stat_3_label",  "label": "Estadistica 3 Label",  "default": "Ahorro vs separado" },
-    { "type": "text", "id": "stat_4_number", "label": "Estadistica 4 Numero", "default": "24h" },
-    { "type": "text", "id": "stat_4_label",  "label": "Estadistica 4 Label",  "default": "Envio express" },
-    { "type": "select", "id": "stats_color_scheme", "label": "Color scheme", "options": [{ "value": "scheme-1", "label": "Scheme 1" }, { "value": "scheme-2", "label": "Scheme 2" }], "default": "scheme-1" },
-    { "type": "header", "content": "CTA final" },
-    { "type": "checkbox", "id": "show_final_cta", "label": "Mostrar CTA final", "default": true },
-    { "type": "text", "id": "final_cta_eyebrow", "label": "Eyebrow",   "default": "Oferta limitada" },
-    { "type": "text", "id": "final_cta_heading", "label": "Titulo",    "default": "No dejes pasar este bundle." },
-    { "type": "text", "id": "final_cta_sub",     "label": "Subtitulo", "default": "Ahorra hasta un 30% comprando juntos. Envio gratis incluido." },
-    { "type": "text", "id": "final_cta1_label",  "label": "Boton 1 Texto",  "default": "Comprar ahora" },
-    { "type": "url",  "id": "final_cta1_url",    "label": "Boton 1 Enlace" },
-    { "type": "text", "id": "final_cta2_label",  "label": "Boton 2 Texto",  "default": "Ver todos" },
-    { "type": "url",  "id": "final_cta2_url",    "label": "Boton 2 Enlace" }
+    { "type": "select", "id": "spotlight_color_scheme", "label": "Color scheme", "options": [{ "value": "scheme-1", "label": "Scheme 1" }, { "value": "scheme-2", "label": "Scheme 2" }], "default": "scheme-1" }
   ],
   "blocks": [
+    {
+      "type": "stats",
+      "name": "Estadísticas",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_stats", "label": "Mostrar estadisticas", "default": true },
+        { "type": "text", "id": "stat_1_number", "label": "Estadistica 1 Numero", "default": "+10K" },
+        { "type": "text", "id": "stat_1_label",  "label": "Estadistica 1 Label",  "default": "Clientes felices" },
+        { "type": "text", "id": "stat_2_number", "label": "Estadistica 2 Numero", "default": "4.9" },
+        { "type": "text", "id": "stat_2_label",  "label": "Estadistica 2 Label",  "default": "Calificacion promedio" },
+        { "type": "text", "id": "stat_3_number", "label": "Estadistica 3 Numero", "default": "30%" },
+        { "type": "text", "id": "stat_3_label",  "label": "Estadistica 3 Label",  "default": "Ahorro vs separado" },
+        { "type": "text", "id": "stat_4_number", "label": "Estadistica 4 Numero", "default": "24h" },
+        { "type": "text", "id": "stat_4_label",  "label": "Estadistica 4 Label",  "default": "Envio express" },
+        { "type": "select", "id": "stats_color_scheme", "label": "Color scheme", "options": [{ "value": "scheme-1", "label": "Scheme 1" }, { "value": "scheme-2", "label": "Scheme 2" }], "default": "scheme-1" }
+      ]
+    },
+    {
+      "type": "closing",
+      "name": "Cierre",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_final_cta", "label": "Mostrar CTA final", "default": true },
+        { "type": "text", "id": "final_cta_eyebrow", "label": "Eyebrow",   "default": "Oferta limitada" },
+        { "type": "text", "id": "final_cta_heading", "label": "Titulo",    "default": "No dejes pasar este bundle." },
+        { "type": "text", "id": "final_cta_sub",     "label": "Subtitulo", "default": "Ahorra hasta un 30% comprando juntos. Envio gratis incluido." },
+        { "type": "text", "id": "final_cta1_label",  "label": "Boton 1 Texto",  "default": "Comprar ahora" },
+        { "type": "url",  "id": "final_cta1_url",    "label": "Boton 1 Enlace" },
+        { "type": "text", "id": "final_cta2_label",  "label": "Boton 2 Texto",  "default": "Ver todos" },
+        { "type": "url",  "id": "final_cta2_url",    "label": "Boton 2 Enlace" }
+      ]
+    },
     {
       "type": "benefit",
       "name": "Beneficio",
@@ -619,10 +635,44 @@
     {
       "name": "Bundle Collection Page",
       "blocks": [
-        { "type": "benefit", "settings": { "icon": "truck",  "title": "Envio gratis",      "text": "En todos los pedidos superiores a $999." } },
-        { "type": "benefit", "settings": { "icon": "shield", "title": "Garantia 12 meses", "text": "Respaldamos cada producto con garantia completa." } },
-        { "type": "benefit", "settings": { "icon": "star",   "title": "Calidad premium",   "text": "Materiales seleccionados para la mejor experiencia." } },
-        { "type": "benefit", "settings": { "icon": "zap",    "title": "Ahorro inmediato",  "text": "Hasta 30% de descuento al comprar en bundle." } }
+        {
+          "type": "stats"
+        },
+        {
+          "type": "closing"
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "truck",
+            "title": "Envio gratis",
+            "text": "En todos los pedidos superiores a $999."
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "shield",
+            "title": "Garantia 12 meses",
+            "text": "Respaldamos cada producto con garantia completa."
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "star",
+            "title": "Calidad premium",
+            "text": "Materiales seleccionados para la mejor experiencia."
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "zap",
+            "title": "Ahorro inmediato",
+            "text": "Hasta 30% de descuento al comprar en bundle."
+          }
+        }
       ]
     }
   ]

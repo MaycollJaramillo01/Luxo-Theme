@@ -65,7 +65,7 @@
         <h3 id="LuxoFooterHelp-{{ section.id }}">{{ 'luxo.footer.help' | t }}</h3>
         <ul>
           <li><a href="/apps/trackorder">{{ 'luxo.footer.track' | t }}</a></li>
-          <li><a href="{{ shop.contact_information.url | default: '/policies/contact-information' }}">{{ 'luxo.footer.contact' | t }}</a></li>
+          <li><a href="{{ pages['formulario-de-contacto'].url | default: shop.contact_information.url | default: '/policies/contact-information' }}">{{ 'luxo.footer.contact' | t }}</a></li>
         </ul>
       </nav>
     {%- endif -%}

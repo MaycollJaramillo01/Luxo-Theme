@@ -24,6 +24,31 @@ if (!customElements.get('luxo-fit-guide')) {
         if (control !== model?.closest('[data-fit-interactive]') || model.options.length) control.hidden = false;
       });
 
+      const output = this.querySelector('output');
+      const rows = Array.from(this.querySelectorAll('tr[data-waist]'));
+      const within = (value, bounds) => {
+        let range;
+        try {
+          range = JSON.parse(bounds);
+        } catch {
+          return false;
+        }
+        return Array.isArray(range) && range.length === 2 && range.every(Number.isFinite)
+          && range[0] > 0 && range[0] <= value && value <= range[1];
+      };
+      const recommend = () => {
+        if (!output) return;
+        const [waist, hips] = fields.map(field => measurements.get(field));
+        const matches = rows.filter(row => {
+          const match = within(waist, row.dataset.waist) && within(hips, row.dataset.hips);
+          row.classList.toggle('is-match', match);
+          return match;
+        });
+        output.textContent = !waist || !hips ? '' : matches.length === 1
+          ? output.dataset.match + ' · ' + matches[0].cells[0].textContent
+          : output.dataset.help;
+      };
+
       const readMeasurement = field => {
         const input = field.valueAsNumber;
         if (!Number.isFinite(input) || input < 0) measurements.delete(field);
@@ -31,8 +56,12 @@ if (!customElements.get('luxo-fit-guide')) {
       };
       fields.forEach(field => {
         readMeasurement(field);
-        field.addEventListener('input', () => readMeasurement(field), options);
+        field.addEventListener('input', () => {
+          readMeasurement(field);
+          recommend();
+        }, options);
       });
+      recommend();
 
       units.forEach(unit => unit.addEventListener('change', () => {
         if (!unit.checked || unit.value === currentUnit) return;
