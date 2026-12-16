@@ -286,14 +286,23 @@
     {%- if request.page_type == 'search' or template.suffix == 'quick' -%}
       <meta name="robots" content="noindex,follow">
     {%- endif -%}
-    {%- if template.name == 'index' -%}
+    {%- liquid
+      assign luxo_holiday = settings.luxo_holiday_sitewide
+      if template.name == 'index'
+        assign luxo_holiday = true
+      endif
+    -%}
+    {%- if luxo_holiday -%}
       {{ 'luxo-seasonal.css' | asset_url | stylesheet_tag }}
       <style>
         :root {
           --luxo-seasonal-red: {{ settings.luxo_campaign_color }};
           --luxo-seasonal-ivory: {{ settings.luxo_campaign_text }};
+          --luxo-seasonal-red-rgb: {{ settings.luxo_campaign_color.red }}, {{ settings.luxo_campaign_color.green }}, {{ settings.luxo_campaign_color.blue }};
         }
       </style>
+    {%- endif -%}
+    {%- if template.name == 'index' -%}
       <script src="{{ 'luxo-seasonal.js' | asset_url }}" defer></script>
     {%- endif -%}
     <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">
@@ -338,7 +347,7 @@
     </script>
   </head>
 
-  <body class="gradient{% if template.name == 'index' %} luxo-holiday{% endif %}{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">
+  <body class="gradient{% if luxo_holiday %} luxo-holiday{% endif %}{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">
     <a class="skip-to-content-link button visually-hidden" href="#MainContent">
       {{ 'accessibility.skip_to_text' | t }}
     </a>

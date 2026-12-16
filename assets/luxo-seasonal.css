@@ -375,3 +375,61 @@ body.luxo-holiday .luxo-announcement {
 .luxo-seasonal__button {
   border-radius: var(--luxo-seasonal-button-radius);
 }
+
+/* Christmas across the site: the campaign red takes the place of the black accents. */
+body.luxo-holiday :is(
+  .button:not(.button--secondary, .button--tertiary, .skip-to-content-link),
+  .product-form__submit,
+  .quick-add__submit,
+  .luxo-button--dark
+) {
+  color: var(--luxo-seasonal-ivory);
+  background: var(--luxo-seasonal-red);
+  border-color: var(--luxo-seasonal-red);
+  /* luxo-commerce.css squares every .button with !important. */
+  border-radius: var(--luxo-seasonal-button-radius) !important;
+}
+
+body.luxo-holiday :is(
+  .button:not(.button--secondary, .button--tertiary, .skip-to-content-link),
+  .product-form__submit,
+  .quick-add__submit
+)::after {
+  border-radius: var(--luxo-seasonal-button-radius) !important;
+  box-shadow: none;
+}
+
+body.luxo-holiday :is(
+  .button:not(.button--secondary, .button--tertiary, .skip-to-content-link),
+  .product-form__submit,
+  .quick-add__submit,
+  .luxo-button--dark
+):hover {
+  color: var(--luxo-seasonal-ivory);
+  background: var(--luxo-seasonal-red-deep);
+  border-color: var(--luxo-seasonal-red-deep);
+}
+
+body.luxo-holiday .luxo-mobile-menu__panel,
+body.luxo-holiday .luxo-bundles { background: var(--luxo-seasonal-red-deep); }
+/* Each landing section sets --lb-dark on its own #id. */
+body.luxo-holiday .lb-dark-cta { background: var(--luxo-seasonal-red-deep) !important; }
+
+/* Same weight as Dawn's h1/h2 colour (0,0,1), loaded later: any heading with its own class colour keeps it. */
+:where(body.luxo-holiday main) :is(h1, h2):not(:where([class*="hero"], [class*="cover"], [class*="banner"], [class*="dark"], .luxo-bundles) *):not(:where(.totals__total, .product-count__text, .caption-large, [class*="facets__heading"])) {
+  color: var(--luxo-seasonal-red-deep);
+}
+
+/* Dawn page titles carry a class colour (.h0, .h1), so name them. */
+body.luxo-holiday :is(.main-page-title, .template-search__header :is(h1, h2), .contact .title, .article-template__title, .blog__title) {
+  color: var(--luxo-seasonal-red-deep);
+}
+
+body.luxo-holiday .product-form__input input[type="radio"]:checked + label {
+  color: var(--luxo-seasonal-ivory);
+  background: var(--luxo-seasonal-red);
+  border-color: var(--luxo-seasonal-red);
+}
+
+/* Collection covers take the campaign red instead of the dark veil. */
+body.luxo-holiday .luxo-collection-cover { --cover-tint: var(--luxo-seasonal-red-rgb, 106, 18, 40) !important; }
