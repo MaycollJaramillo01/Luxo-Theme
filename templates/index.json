@@ -21,7 +21,7 @@
         "heading": "Soporte que se siente tuyo.",
         "copy": "<p>Diseñadas para cada etapa. Hechas para acompañar cómo te mueves, trabajas y vives.</p>",
         "primary_label": "COMPRAR FAJAS",
-        "primary_link": "shopify://collections/todas-las-fajas",
+        "primary_link": "shopify://collections/fajas-esenciales",
         "secondary_label": "VER NOVEDADES",
         "secondary_link": "shopify://products/gift-card",
         "text_color": "light",
@@ -43,7 +43,7 @@
           "type": "tile",
           "settings": {
             "caption": "shapewear",
-            "collection": "todas-las-fajas",
+            "collection": "fajas-esenciales",
             "position": "center 25%",
             "image": "shopify://shop_images/IMG_8358.png"
           }
@@ -129,7 +129,7 @@
         "shapewear": {
           "type": "tab",
           "settings": {
-            "collection": "todas-las-fajas",
+            "collection": "fajas-esenciales",
             "label": "shapewear"
           }
         },

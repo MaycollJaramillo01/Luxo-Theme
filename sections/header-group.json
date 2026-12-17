@@ -18,7 +18,7 @@
           "type": "nav_item",
           "settings": {
             "label": "FAJAS",
-            "link": "shopify://collections/todas-las-fajas",
+            "link": "shopify://collections/fajas-esenciales",
             "featured": true
           }
         },
@@ -26,7 +26,7 @@
           "type": "nav_sublink",
           "settings": {
             "label": "Ver todas",
-            "link": "shopify://collections/todas-las-fajas"
+            "link": "shopify://collections/fajas-esenciales"
           }
         },
         "faja_2": {

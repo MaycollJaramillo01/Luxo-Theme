@@ -1,0 +1,176 @@
+{%- comment -%}
+  Compact collection header (premium shapewear direction): title, short description
+  with "read more", product count and the sibling collections from the main menu on
+  one side, the collection picture on the other. Without a collection (the /collections
+  page) it uses the section's own title, text and image.
+{%- endcomment -%}
+{%- liquid
+  assign current = collection
+  assign title = section.settings.title
+  if title == blank and current != blank
+    assign title = current.title
+    assign upper = title | upcase
+    if title == upper
+      assign title = title | downcase | capitalize
+    endif
+  endif
+
+  assign text = section.settings.text
+  if text == blank and current != blank
+    assign text = current.description | strip_html | strip
+  endif
+
+  assign picture = current.image | default: section.settings.image
+  if picture == blank and current != blank
+    assign picture = current.products.first.featured_image
+  endif
+
+  # Siblings: the main-menu group that holds this collection (or its own children).
+  assign menu = linklists[section.settings.menu]
+  assign siblings = nil
+  assign parent_link = nil
+  if current != blank and section.settings.show_chips
+    for link in menu.links
+      if link.links.size > 0
+        for item in link.links
+          if item.type == 'collection_link' and item.object.handle == current.handle
+            assign siblings = link.links
+            assign parent_link = link
+          endif
+        endfor
+        if siblings == nil and link.type == 'collection_link' and link.object.handle == current.handle
+          assign siblings = link.links
+          assign parent_link = link
+        endif
+      endif
+      if siblings != nil
+        break
+      endif
+    endfor
+  endif
+-%}
+
+<section class="lxch" aria-labelledby="lxch-title-{{ section.id }}">
+  <div class="lxch__inner luxo-container luxo-container--wide">
+    <div class="lxch__copy">
+      {%- if section.settings.show_breadcrumb -%}
+        <nav class="lxch__crumbs" aria-label="{{ 'luxo.nav.primary' | t }}">
+          <a href="{{ routes.root_url }}">{{ 'luxo.nav.home' | t }}</a>
+          {%- if parent_link != blank and parent_link.url != current.url -%}
+            <span aria-hidden="true">/</span>
+            <a href="{{ parent_link.url }}">{{ parent_link.title | downcase | capitalize | escape }}</a>
+          {%- endif -%}
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{{ title | escape }}</span>
+        </nav>
+      {%- endif -%}
+
+      <h1 class="lxch__title" id="lxch-title-{{ section.id }}">{{ title | escape }}</h1>
+
+      {%- if text != blank -%}
+        <div class="lxch__text" data-lxch-text>
+          <p>{{ text | escape }}</p>
+        </div>
+        <button type="button" class="lxch__more" data-lxch-more aria-expanded="false" hidden>{{ section.settings.more_label | escape }}</button>
+      {%- endif -%}
+
+      {%- if section.settings.show_count and current != blank -%}
+        <p class="lxch__count">{{ current.products_count }} {% if current.products_count == 1 %}producto{% else %}productos{% endif %}</p>
+      {%- endif -%}
+
+      {%- if siblings != nil and siblings.size > 1 -%}
+        <nav class="lxch__chips" aria-label="{{ parent_link.title | downcase | capitalize | escape }}">
+          {%- for item in siblings -%}
+            {%- assign is_current = false -%}
+            {%- if item.type == 'collection_link' and item.object.handle == current.handle -%}{%- assign is_current = true -%}{%- endif -%}
+            <a class="lxch__chip" href="{{ item.url }}"{% if is_current %} aria-current="page"{% endif %}>{{ item.title | downcase | capitalize | escape }}</a>
+          {%- endfor -%}
+        </nav>
+      {%- endif -%}
+    </div>
+
+    {%- if picture != blank -%}
+      <div class="lxch__media">
+        {{ picture | image_url: width: 1600 | image_tag:
+          widths: '480, 720, 960, 1200, 1600',
+          sizes: '(max-width: 749px) 100vw, 46vw',
+          loading: 'eager',
+          fetchpriority: 'high',
+          alt: ''
+        }}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  .lxch { --lxch-accent: var(--luxo-seasonal-red-deep, #530d20); padding: clamp(14px, 2.4vw, 36px) 0 clamp(20px, 3vw, 44px); }
+  .lxch__inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); gap: clamp(24px, 5vw, 84px); align-items: center; }
+  .lxch__copy { display: grid; justify-items: start; gap: 14px; }
+  .lxch__crumbs { display: flex; flex-wrap: wrap; gap: 6px; color: var(--luxo-ink-soft, #5f5852); font-size: 1.25rem; }
+  .lxch__crumbs a { display: inline-flex; min-height: 24px; align-items: center; color: inherit; text-decoration: none; }
+  .lxch__crumbs a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .lxch .lxch__title { margin: 0; color: var(--lxch-accent); font-size: clamp(3.2rem, 4.2vw, 6rem); font-weight: 500; line-height: 1.02; letter-spacing: -0.035em; text-transform: none; text-wrap: balance; }
+  .lxch__text { max-width: 56ch; font-size: 1.55rem; line-height: 1.55; }
+  .lxch__text p { margin: 0; }
+  .lxch__text.is-clamped p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .lxch__more { min-height: 44px; margin-top: -10px; padding: 0; border: 0; background: none; color: var(--lxch-accent); font: inherit; font-size: 1.4rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .lxch__count { margin: 0; color: var(--luxo-ink-soft, #5f5852); font-size: 1.35rem; }
+  .lxch__chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .lxch__chip { display: inline-flex; min-height: 40px; align-items: center; padding: 0 16px; border-radius: 999px; color: var(--luxo-ink, #171513); background: #f4eeea; font-size: 1.35rem; text-decoration: none; transition: background-color 150ms ease-out, color 150ms ease-out; }
+  .lxch__chip:hover { background: #eadfd9; }
+  .lxch__chip[aria-current="page"] { color: #fbf7f3; background: var(--lxch-accent); }
+  .lxch__chip:focus-visible, .lxch__more:focus-visible { outline: 2px solid var(--lxch-accent); outline-offset: 2px; }
+  .lxch__media { aspect-ratio: 16 / 11; overflow: hidden; border-radius: 10px; background: #f4eeea; }
+  /* Model photos are portrait: keep faces and the garment in frame. */
+  .lxch__media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+
+  @media (max-width: 749px) {
+    .lxch__inner { grid-template-columns: 1fr; gap: 18px; }
+    .lxch__media { order: -1; aspect-ratio: 16 / 9; }
+    .lxch .lxch__title { font-size: clamp(2.8rem, 8.4vw, 3.6rem); }
+    .lxch__text { font-size: 1.45rem; }
+    .lxch__text.is-clamped p { -webkit-line-clamp: 2; }
+    .lxch__chips { flex-wrap: nowrap; width: calc(100% + 32px); margin-inline: -16px; padding: 0 16px 4px; overflow-x: auto; scrollbar-width: none; }
+    .lxch__chip { flex: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .lxch__chip { transition: none; } }
+</style>
+
+<script>
+  (() => {
+    const root = document.currentScript.previousElementSibling.previousElementSibling;
+    const box = root && root.querySelector('[data-lxch-text]');
+    const more = root && root.querySelector('[data-lxch-more]');
+    if (!box || !more) return;
+    box.classList.add('is-clamped');
+    const p = box.querySelector('p');
+    // Only offer "read more" when the text is really cut.
+    if (p.scrollHeight <= p.clientHeight + 2) { box.classList.remove('is-clamped'); return; }
+    more.hidden = false;
+    more.addEventListener('click', () => {
+      const open = box.classList.toggle('is-clamped') === false;
+      more.setAttribute('aria-expanded', String(open));
+      more.textContent = open ? {{ section.settings.less_label | json }} : {{ section.settings.more_label | json }};
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Luxo — Cabecera",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Título", "info": "Vacío usa el nombre de la colección." },
+    { "type": "textarea", "id": "text", "label": "Texto", "info": "Vacío usa la descripción de la colección." },
+    { "type": "image_picker", "id": "image", "label": "Imagen de respaldo", "info": "Se usa si la colección no tiene imagen." },
+    { "type": "checkbox", "id": "show_breadcrumb", "label": "Mostrar ruta", "default": true },
+    { "type": "checkbox", "id": "show_count", "label": "Mostrar número de productos", "default": true },
+    { "type": "checkbox", "id": "show_chips", "label": "Mostrar colecciones hermanas del menú", "default": true },
+    { "type": "link_list", "id": "menu", "label": "Menú", "default": "main-menu" },
+    { "type": "text", "id": "more_label", "label": "Texto de «leer más»", "default": "Leer más" },
+    { "type": "text", "id": "less_label", "label": "Texto de «leer menos»", "default": "Leer menos" }
+  ],
+  "presets": [{ "name": "Luxo — Cabecera" }]
+}
+{% endschema %}

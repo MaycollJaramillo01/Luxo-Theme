@@ -273,3 +273,14 @@
 @media (prefers-reduced-motion: reduce) {
   .luxo-pdp__purchase label, .luxo-pdp__details summary span { transition: none !important; }
 }
+
+/* Tablet (750-989px): the stacked grid pushed title, price and button below ~6 photos.
+   Same swipe gallery as phones, with the next photo peeking. */
+@media (min-width: 750px) and (max-width: 989px) {
+  .luxo-pdp .luxo-pdp__gallery .product__media-list { display: flex !important; flex-wrap: nowrap !important; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .luxo-pdp__gallery .product__media-item { flex: 0 0 78% !important; min-width: 0 !important; scroll-snap-align: start; }
+  .luxo-pdp__gallery .product__media-list > li:first-child { grid-column: auto; }
+}
+
+/* Breadcrumb links: at least 24px tall to tap. */
+.luxo-pdp__breadcrumb a { display: inline-flex; min-height: 24px; align-items: center; }

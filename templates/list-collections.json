@@ -1,18 +1,5 @@
 {
   "sections": {
-    "hero": {
-      "type": "luxo-commerce-hero",
-      "settings": {
-        "image_position": "center center",
-        "kicker": "TIENDA LUXO",
-        "heading": "Colecciones",
-        "copy": "<p>Compresión, soporte y bienestar. Elige por lo que necesitas hoy.</p>",
-        "primary_label": "EXPLORAR COLECCIONES",
-        "primary_link": "#collection-directory",
-        "secondary_label": "ARMAR MI COMBO",
-        "secondary_link": "#luxo-combos"
-      }
-    },
     "trust": {
       "type": "luxo-commerce-trust",
       "blocks": {
@@ -56,11 +43,11 @@
     "directory": {
       "type": "luxo-collections-directory",
       "settings": {
-        "kicker": "DIRECTORIO",
-        "title": "Encuentra tu colección",
+        "kicker": "",
+        "title": "",
         "heading_tag": "h2",
-        "copy": "<p>Cada colección reúne las prendas y productos que mejor funcionan juntos. Empieza por lo más vendido y completa tu rutina.</p>",
-        "show_total": true,
+        "copy": "",
+        "show_total": false,
         "anchor_id": "collection-directory",
         "show_nav": true,
         "columns_desktop": 4,
@@ -71,7 +58,8 @@
         "fallback_note": "Ordenadas por catálogo disponible.",
         "sort": "products_high",
         "exclude_handles": "",
-        "hide_empty": true
+        "hide_empty": true,
+        "source": "menu"
       }
     },
     "bundles": {
@@ -161,13 +149,21 @@
         "primary_url": "shopify://collections/top-picks",
         "secondary_url": "shopify://pages/formulario-de-contacto"
       }
+    },
+    "header": {
+      "type": "luxo-collection-header",
+      "settings": {
+        "title": "Colecciones",
+        "text": "Compresión, soporte y bienestar. Elige por lo que necesitas hoy.",
+        "image": "shopify://shop_images/IMG_8392.png"
+      }
     }
   },
   "order": [
-    "hero",
-    "trust",
+    "header",
     "directory",
     "bundles",
+    "trust",
     "cta"
   ]
 }

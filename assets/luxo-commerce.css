@@ -1992,3 +1992,17 @@ table { max-width: 100%; }
 /* Dawn collection cards read their corner from this variable. */
 .collection-card-wrapper .card { --border-radius: var(--luxo-product-radius); }
 :is(.cart-item__image, .predictive-search__image) { border-radius: var(--luxo-product-radius-small); }
+
+/* Collection toolbar: sentence case at a readable size (was 10-11px tracked caps). */
+body :is(.facets__summary, .facets__summary span, .facet-filters__label, .facet-filters__sort, .product-count__text, .mobile-facets__open, .mobile-facets__open-label, .mobile-facets__heading, .active-facets__button) {
+  font-size: 1.4rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+body .facet-filters__label { font-weight: 600; }
+
+/* Touch screens: 16px fields so iOS Safari does not zoom on focus (search, sort, selects). */
+@media (pointer: coarse), (max-width: 989px) {
+  body :is(input[type="search"], input[type="text"], input[type="email"], input[type="tel"], input[type="number"], select, textarea, .search__input, .facet-filters__sort) { font-size: 16px; }
+  body .search__input.field__input { font-size: 16px; }
+}

@@ -9,31 +9,6 @@
  */
 {
   "sections": {
-    "cover": {
-      "type": "luxo-collection-cover",
-      "settings": {
-        "kicker": "COLECCIÓN LUXO",
-        "custom_title": "",
-        "show_description": true,
-        "custom_description": "",
-        "fallback_copy": "Una selección pensada para acompañarte con soporte, comodidad y confianza.",
-        "show_breadcrumb": true,
-        "show_product_count": true,
-        "show_index": true,
-        "show_cta": true,
-        "cta_label": "EXPLORAR LA COLECCIÓN",
-        "fallback_image": "shopify://shop_images/IMG_8392.png",
-        "image_alt": "",
-        "image_position_desktop": "center center",
-        "image_position_mobile": "center center",
-        "desktop_height": 620,
-        "mobile_height": 620,
-        "overlay_color": "#171615",
-        "overlay_opacity": 85,
-        "overlay_blur": 0,
-        "scrim_opacity": 50
-      }
-    },
     "collection_trust": {
       "type": "luxo-commerce-trust",
       "blocks": {
@@ -162,12 +137,19 @@
         "heading": "La confianza se nota.",
         "copy": "<p>Experiencias de clientas que encontraron comodidad y acompañamiento.</p>"
       }
+    },
+    "header": {
+      "type": "luxo-collection-header",
+      "settings": {
+        "image": "shopify://shop_images/IMG_8392.png",
+        "show_count": false
+      }
     }
   },
   "order": [
-    "cover",
-    "collection_trust",
+    "header",
     "main_collection_grid",
+    "collection_trust",
     "related_collections",
     "collection_reviews"
   ]

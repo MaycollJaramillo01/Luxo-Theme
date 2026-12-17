@@ -53,8 +53,8 @@
         <h3 id="LuxoFooterShop-{{ section.id }}">{{ 'luxo.footer.shop' | t }}</h3>
         <ul>
           <li><a href="{{ routes.all_products_collection_url }}">{{ 'luxo.footer.all' | t }}</a></li>
-          {%- if collections['todas-las-fajas'] != blank -%}
-            <li><a href="{{ collections['todas-las-fajas'].url }}">{{ 'luxo.footer.shapewear' | t }}</a></li>
+          {%- if collections['fajas-esenciales'] != blank -%}
+            <li><a href="{{ collections['fajas-esenciales'].url }}">{{ 'luxo.footer.shapewear' | t }}</a></li>
           {%- endif -%}
           {%- if collections['vestidos'] != blank -%}
             <li><a href="{{ collections['vestidos'].url }}">{{ 'luxo.footer.dresses' | t }}</a></li>
