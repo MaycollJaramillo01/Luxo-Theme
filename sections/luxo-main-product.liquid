@@ -12,6 +12,7 @@
   {{ 'component-slider.css' | asset_url | stylesheet_tag }}
   {{ 'component-rating.css' | asset_url | stylesheet_tag }}
   {{ 'component-deferred-media.css' | asset_url | stylesheet_tag }}
+  {{ 'luxo-pdp.css' | asset_url | stylesheet_tag }}
 
   {%- unless product.has_only_default_variant -%}
     {{ 'component-product-variant-picker.css' | asset_url | stylesheet_tag }}
@@ -40,15 +41,98 @@
     endfor
   -%}
 
+  {%- liquid
+    # Breadcrumb: the collection the shopper came from, else the first real one
+    # (promo and app collections such as "15% de Descuento" or "[XCloud…]" are skipped).
+    assign crumb = collection
+    if crumb == blank
+      # The first main-menu collection that holds this product: the shopper's own map of the store.
+      assign held = product.collections | map: 'handle' | join: '|' | prepend: '|' | append: '|'
+      for link in linklists['main-menu'].links
+        for item in link.links
+          if item.type == 'collection_link'
+            assign needle = '|' | append: item.object.handle | append: '|'
+            if held contains needle
+              assign crumb = item.object
+              break
+            endif
+          endif
+        endfor
+        if crumb != blank
+          break
+        endif
+        if link.type == 'collection_link'
+          assign needle = '|' | append: link.object.handle | append: '|'
+          if held contains needle
+            assign crumb = link.object
+            break
+          endif
+        endif
+      endfor
+    endif
+    if crumb == blank
+      for c in product.collections
+        if c.title contains '%' or c.title contains '[' or c.handle contains 'descuento' or c.handle contains 'bundle'
+          continue
+        endif
+        assign crumb = c
+        break
+      endfor
+    endif
+
+    # Benefits: the lines under the "Beneficios" heading of the description.
+    assign benefit_text = ''
+    assign chunks = product.description | split: '<h4'
+    for chunk in chunks
+      assign heading = chunk | split: '</h4>' | first | strip_html | downcase
+      if heading contains 'beneficio' or heading contains 'benefit'
+        assign benefit_text = chunk | split: '</h4>' | last | split: '<h4' | first
+        assign benefit_text = benefit_text | replace: '<br>', '|' | replace: '<br/>', '|' | replace: '<br />', '|' | replace: '</p>', '|' | replace: '</li>', '|'
+        assign benefit_text = benefit_text | strip_html | replace: '▪️', '' | replace: '▪', '' | replace: '◾', '' | replace: '✔', '' | replace: '•', ''
+        break
+      endif
+    endfor
+    assign benefits = benefit_text | split: '|'
+
+    # Compression level from the store's own compression collections.
+    assign compression = 0
+    for c in product.collections
+      if c.handle contains 'maxima-compresion' or c.handle contains 'alta-compresion'
+        assign compression = 3
+      elsif c.handle contains 'mediana-compresion' and compression < 2
+        assign compression = 2
+      elsif c.handle contains 'baja-compresion' and compression < 1
+        assign compression = 1
+      endif
+    endfor
+  -%}
+
   <nav class="luxo-pdp__breadcrumb luxo-container luxo-container--wide" aria-label="{{ 'luxo.nav.primary' | t }}">
     <a href="{{ routes.root_url }}">{{ 'luxo.nav.home' | t }}</a>
     <span aria-hidden="true">/</span>
-    {%- if product.collections.first != blank -%}
-      <a href="{{ product.collections.first.url }}">{{ product.collections.first.title | escape }}</a>
+    {%- if crumb != blank -%}
+      <a href="{{ crumb.url }}">{{ crumb.title | escape }}</a>
       <span aria-hidden="true">/</span>
     {%- endif -%}
     <span>{{ product.title | escape }}</span>
   </nav>
+  {%- unless template.suffix == 'quick' -%}
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": {{ 'luxo.nav.home' | t | json }}, "item": {{ shop.url | append: routes.root_url | json }} },
+          {%- if crumb != blank -%}
+          { "@type": "ListItem", "position": 2, "name": {{ crumb.title | json }}, "item": {{ shop.url | append: crumb.url | json }} },
+          { "@type": "ListItem", "position": 3, "name": {{ product.title | json }}, "item": {{ shop.url | append: product.url | json }} }
+          {%- else -%}
+          { "@type": "ListItem", "position": 2, "name": {{ product.title | json }}, "item": {{ shop.url | append: product.url | json }} }
+          {%- endif -%}
+        ]
+      }
+    </script>
+  {%- endunless -%}
 
   <div class="luxo-pdp__layout luxo-container luxo-container--wide">
     <div class="luxo-pdp__gallery">
@@ -57,7 +141,7 @@
 
     <section id="ProductInfo-{{ section.id }}" class="luxo-pdp__info" {% unless section.settings.enable_sticky_info %}data-static{% endunless %}>
       <div class="luxo-pdp__eyebrow">
-        {{ product.type | default: product.collections.first.title | default: 'LUXO' | escape }}
+        {{ product.type | default: 'Luxo' | downcase | capitalize | escape }}
       </div>
       <h1 class="luxo-pdp__title">{{ product.title | escape }}</h1>
 
@@ -77,8 +161,31 @@
         {%- render 'price', product: product, use_variant: true, show_badges: true, price_class: 'price--large' -%}
       </div>
 
-      {%- if product.description != blank -%}
-        <p class="luxo-pdp__summary">{{ product.description | strip_html | truncatewords: 32 }}</p>
+      {%- capture benefit_items -%}
+        {%- assign shown = 0 -%}
+        {%- for line in benefits -%}
+          {%- assign line = line | strip -%}
+          {%- if line != blank and shown < 4 -%}
+            <li>{{ line | escape }}</li>
+            {%- assign shown = shown | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+      {%- if benefit_items != blank -%}
+        <ul class="luxo-pdp__benefits" role="list">{{ benefit_items }}</ul>
+      {%- elsif product.description != blank -%}
+        <p class="luxo-pdp__summary">{{ product.description | strip_html | truncatewords: 28 }}</p>
+      {%- endif -%}
+
+      {%- if compression > 0 -%}
+        {%- capture compression_label -%}{%- case compression -%}{%- when 3 -%}Alta{%- when 2 -%}Media{%- else -%}Suave{%- endcase -%}{%- endcapture -%}
+        <div class="luxo-pdp__compression">
+          <span class="luxo-pdp__compression-label">Compresión</span>
+          <span class="luxo-pdp__meter" role="img" aria-label="Compresión {{ compression_label }}, {{ compression }} de 3">
+            {%- for i in (1..3) -%}<i{% if i <= compression %} class="is-on"{% endif %}></i>{%- endfor -%}
+          </span>
+          <span class="luxo-pdp__compression-value">{{ compression_label }}</span>
+        </div>
       {%- endif -%}
 
       <div class="luxo-pdp__purchase">
@@ -139,15 +246,28 @@
       </div>
 
       {% render 'luxo-product-tools', item: product %}
-      <div class="luxo-pdp__assurance">
-        <span><b aria-hidden="true">✓</b> {{ 'luxo.shop.secure' | t }}</span>
-        {% unless product.gift_card? %}<span><b aria-hidden="true">✓</b> {{ 'luxo.shop.tracked' | t }}</span>{% endunless %}
-        {% if has_sizes %}<span><b aria-hidden="true">✓</b> {{ 'luxo.shop.fit' | t }}</span>{% endif %}
-      </div>
+      <ul class="luxo-pdp__assurance" role="list">
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-3 8.3-7 10-4-1.7-7-5.6-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+          {{ 'luxo.shop.secure' | t }}
+        </li>
+        {%- unless product.gift_card? -%}
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg>
+            {{ 'luxo.shop.tracked' | t }}
+          </li>
+        {%- endunless -%}
+        {%- if has_sizes -%}
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15l12-12 6 6-12 12z"/><path d="M7 11l2 2M10 8l1.5 1.5M13 5l2 2"/></svg>
+            {{ 'luxo.shop.fit' | t }}
+          </li>
+        {%- endif -%}
+      </ul>
 
       <div class="luxo-pdp__details">
         {%- if product.description != blank -%}
-          <details open>
+          <details>
             <summary>{{ 'products.product.description' | t }} <span aria-hidden="true">+</span></summary>
             <div class="rte">{{ product.description }}</div>
           </details>
