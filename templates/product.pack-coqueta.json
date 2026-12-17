@@ -1,0 +1,14 @@
+{
+  "sections": {
+    "main": {
+      "type": "luxo-pack-landing",
+      "settings": {
+        "base_product": "faja-con-control-abdominal",
+        "units": 3,
+        "advice_link": "shopify://pages/formulario-de-contacto"
+      }
+    }
+  },
+  "order": ["main"]
+}
+

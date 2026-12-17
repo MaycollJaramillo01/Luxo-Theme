@@ -1,0 +1,433 @@
+{%- comment -%}
+  Pack landing: one product (the pack) whose price covers several units of a base
+  product. The shopper picks colour and size for each unit; the choices travel to the
+  order as line item properties ("Faja 1: Negro / M 5-7").
+  Self-contained on purpose (own CSS and JS) so it also works on themes without
+  the Luxo 1.1 assets.
+  ponytail: the pack does not reduce stock of the base product's variants; fulfilment
+  picks from the properties. Move to Shopify Bundles if per-variant stock matters.
+{%- endcomment -%}
+{%- liquid
+  assign base = section.settings.base_product | default: product
+  assign units = section.settings.units
+  assign pack_variant = product.selected_or_first_available_variant
+  assign reference = base.price | times: units
+  assign compare = product.compare_at_price | default: reference
+  assign savings = compare | minus: product.price
+  assign red = settings.luxo_campaign_color | default: '#6a1228'
+  assign color_index = nil
+  assign size_index = nil
+  for option in base.options_with_values
+    assign option_name = option.name | downcase
+    if option_name contains 'color' or option_name contains 'colour'
+      assign color_index = forloop.index0
+    elsif option_name contains 'talla' or option_name contains 'size'
+      assign size_index = forloop.index0
+    endif
+  endfor
+  assign color_option = base.options_with_values[color_index]
+  assign size_option = base.options_with_values[size_index]
+  assign form_id = 'LuxoPack-' | append: section.id
+-%}
+
+<section class="lxpack" id="lxpack-{{ section.id }}" style="--lxpack-red: {{ red }};">
+  <div class="lxpack__buy" id="lxpack-buy-{{ section.id }}">
+    <div class="lxpack__gallery">
+      <div class="lxpack__stage">
+        {%- if product.featured_image -%}
+          {{ product.featured_image | image_url: width: 1400 | image_tag:
+            widths: '480, 720, 960, 1200, 1400',
+            sizes: '(max-width: 749px) 100vw, 50vw',
+            loading: 'eager',
+            fetchpriority: 'high',
+            data-lxpack-stage: '',
+            alt: product.featured_image.alt | default: product.title
+          }}
+        {%- endif -%}
+      </div>
+      {%- if base.media.size > 0 -%}
+        <ul class="lxpack__thumbs" role="list">
+          {%- if product.featured_image -%}
+            <li><button type="button" class="lxpack__thumb" aria-pressed="true" data-src="{{ product.featured_image | image_url: width: 1400 }}" data-alt="{{ product.featured_image.alt | default: product.title | escape }}">{{ product.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}<span class="visually-hidden">{{ product.title | escape }}</span></button></li>
+          {%- endif -%}
+          {%- for media in base.media limit: 4 -%}
+            {%- if media.media_type == 'image' -%}
+              <li><button type="button" class="lxpack__thumb" aria-pressed="false" data-src="{{ media | image_url: width: 1400 }}" data-alt="{{ media.alt | default: base.title | escape }}">{{ media | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}<span class="visually-hidden">{{ media.alt | default: base.title | escape }}</span></button></li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+
+    <div class="lxpack__panel">
+      <h1 class="lxpack__title">{{ product.title | escape }}</h1>
+      <p class="lxpack__lede">{{ section.settings.lede | escape }}</p>
+
+      <p class="lxpack__price">
+        <span class="lxpack__now">{{ product.price | money }}</span>
+        {%- if compare > product.price -%}
+          <s class="lxpack__was"><span class="visually-hidden">{{ section.settings.before_label | escape }} </span>{{ compare | money }}</s>
+          <span class="lxpack__save">{{ section.settings.save_label | escape }} {{ savings | money }}</span>
+        {%- endif -%}
+      </p>
+
+      {% form 'product', product, id: form_id, class: 'lxpack__form' %}
+        <input type="hidden" name="id" value="{{ pack_variant.id }}">
+        {%- for i in (1..units) -%}
+          {%- assign unit_label = section.settings.unit_label | append: ' ' | append: i -%}
+          <fieldset class="lxpack__unit" data-unit>
+            <legend class="lxpack__legend">{{ unit_label | escape }}</legend>
+            <input type="hidden" name="properties[{{ unit_label | escape }}]" data-unit-value>
+            {%- if color_option -%}
+              <div class="lxpack__colors" role="radiogroup" aria-label="{{ color_option.name | escape }}">
+                {%- for value in color_option.values -%}
+                  {%- assign swatch_id = form_id | append: '-' | append: i | append: '-c' | append: forloop.index -%}
+                  <input class="lxpack__swatch-input" type="radio" id="{{ swatch_id }}" name="lxpack-color-{{ i }}" value="{{ value | escape }}" {% if forloop.first %}required{% endif %} data-color>
+                  <label class="lxpack__swatch" for="{{ swatch_id }}">{{ value }}</label>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+            {%- if size_option -%}
+              <label class="lxpack__size-label" for="{{ form_id }}-{{ i }}-size">{{ size_option.name }}</label>
+              <select class="lxpack__size" id="{{ form_id }}-{{ i }}-size" required data-size>
+                <option value="">{{ section.settings.size_placeholder | escape }}</option>
+                {%- for value in size_option.values -%}
+                  <option value="{{ value | escape }}">{{ value }}</option>
+                {%- endfor -%}
+              </select>
+            {%- endif -%}
+          </fieldset>
+        {%- endfor -%}
+
+        {%- if units > 1 -%}
+          <button type="button" class="lxpack__copy" data-copy>{{ section.settings.copy_label | escape }}</button>
+        {%- endif -%}
+
+        <p class="lxpack__error" role="alert" hidden data-error>{{ section.settings.error_label | escape }}</p>
+
+        <button type="submit" name="add" class="lxpack__add"{% unless pack_variant.available %} disabled{% endunless %}>
+          {%- if pack_variant.available -%}
+            {{ section.settings.add_label | escape }} · {{ product.price | money }}
+          {%- else -%}
+            {{ 'products.product.sold_out' | t }}
+          {%- endif -%}
+        </button>
+      {% endform %}
+
+      <ul class="lxpack__promises" role="list">
+        {%- assign promises_lines = section.settings.promises | newline_to_br | split: '<br />' -%}
+        {%- for line in promises_lines -%}
+          {%- assign line = line | strip -%}
+          {%- if line != blank -%}<li>{{ line | escape }}</li>{%- endif -%}
+        {%- endfor -%}
+      </ul>
+    </div>
+  </div>
+
+  {%- assign benefit_media = base.media[1] | default: base.featured_media -%}
+  <div class="lxpack__why">
+    <div class="lxpack__why-media">
+      {%- if benefit_media -%}
+        {{ benefit_media | image_url: width: 1200 | image_tag: widths: '480, 720, 960, 1200', sizes: '(max-width: 749px) 100vw, 45vw', loading: 'lazy', alt: benefit_media.alt | default: base.title }}
+      {%- endif -%}
+    </div>
+    <div class="lxpack__why-copy">
+      <h2 class="lxpack__h2">{{ section.settings.why_heading | escape }}</h2>
+      <ul class="lxpack__benefits" role="list">
+        {%- assign benefits_lines = section.settings.benefits | newline_to_br | split: '<br />' -%}
+        {%- for line in benefits_lines -%}
+          {%- assign line = line | strip -%}
+          {%- if line != blank -%}<li>{{ line | escape }}</li>{%- endif -%}
+        {%- endfor -%}
+      </ul>
+      <a class="lxpack__more" href="{{ base.url }}">{{ section.settings.details_label | escape }} {{ base.title | escape }}</a>
+    </div>
+  </div>
+
+  {%- if color_option -%}
+    {%- assign photo_map = section.settings.color_photos | newline_to_br | split: '<br />' -%}
+    <div class="lxpack__palette">
+      <h2 class="lxpack__h2">{{ section.settings.colors_heading | escape }}</h2>
+      <ul class="lxpack__palette-list" role="list">
+        {%- for value in color_option.values -%}
+          {%- liquid
+            assign shot = nil
+            for variant in base.variants
+              if variant.options[color_index] == value and variant.featured_image
+                assign shot = variant.featured_image
+                break
+              endif
+            endfor
+            if shot == nil
+              for entry in photo_map
+                assign pair = entry | strip | split: ':'
+                assign pair_name = pair.first | strip
+                if pair_name == value
+                  assign position = pair.last | strip | plus: 0 | minus: 1
+                  assign shot = base.media[position]
+                endif
+              endfor
+            endif
+          -%}
+          <li class="lxpack__tone">
+            <div class="lxpack__tone-media">
+              {%- if shot -%}{{ shot | image_url: width: 700 | image_tag: widths: '360, 520, 700', sizes: '(max-width: 749px) 33vw, 30vw', loading: 'lazy', alt: shot.alt | default: value }}{%- endif -%}
+            </div>
+            <p class="lxpack__tone-name">{{ value }}</p>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+
+  {%- if size_option -%}
+    <div class="lxpack__sizes">
+      <div>
+        <h2 class="lxpack__h2">{{ section.settings.sizes_heading | escape }}</h2>
+        <p class="lxpack__note">{{ section.settings.sizes_note | escape }}</p>
+        {%- if section.settings.advice_link != blank -%}
+          <a class="lxpack__more" href="{{ section.settings.advice_link }}">{{ section.settings.advice_label | escape }}</a>
+        {%- endif -%}
+      </div>
+      <ul class="lxpack__size-list" role="list">
+        {%- for value in size_option.values -%}
+          {%- assign parts = value | split: ' ' -%}
+          <li><strong>{{ parts.first }}</strong><span>{{ value | remove_first: parts.first | strip }}</span></li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+
+  <div class="lxpack__close">
+    <h2 class="lxpack__close-title">{{ section.settings.close_heading | escape }}</h2>
+    <p class="lxpack__close-price">{{ product.price | money }}{% if compare > product.price %} <s>{{ compare | money }}</s>{% endif %}</p>
+    <a class="lxpack__close-cta" href="#lxpack-buy-{{ section.id }}">{{ section.settings.close_cta | escape }}</a>
+  </div>
+
+  <div class="lxpack__bar" data-bar hidden>
+    <span class="lxpack__bar-price">{{ product.price | money }}{% if compare > product.price %} <s>{{ compare | money }}</s>{% endif %}</span>
+    <a class="lxpack__bar-cta" href="#lxpack-buy-{{ section.id }}">{{ section.settings.close_cta | escape }}</a>
+  </div>
+
+  <script type="application/json" data-variants>
+    {%- capture variants_json -%}[{%- for v in base.variants -%}{"o":{{ v.options | json }},"a":{{ v.available | json }}}{% unless forloop.last %},{% endunless %}{%- endfor -%}]{%- endcapture -%}
+    {{ variants_json }}
+  </script>
+</section>
+
+<style>
+  .lxpack { --lxpack-ivory: #fbf7f3; --lxpack-ink: #2b1d1f; --lxpack-blush: #f4eae5; color: var(--lxpack-ink); background: var(--lxpack-ivory); }
+  .lxpack .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lxpack :is(h1, h2) { color: var(--lxpack-red); font-family: inherit; text-transform: none; }
+  .lxpack img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  .lxpack__buy { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(24px, 4vw, 64px); width: min(100% - 32px, 1320px); margin: 0 auto; padding: clamp(20px, 3vw, 48px) 0 clamp(56px, 7vw, 120px); align-items: start; }
+  .lxpack__gallery { position: sticky; top: 90px; display: grid; gap: 10px; }
+  .lxpack__stage { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 10px; background: var(--lxpack-blush); }
+  .lxpack__thumbs { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+  .lxpack__thumb { flex: none; width: 72px; aspect-ratio: 4 / 5; padding: 0; overflow: hidden; border: 2px solid transparent; border-radius: 8px; background: var(--lxpack-blush); cursor: pointer; transition: border-color 150ms ease-out; }
+  .lxpack__thumb[aria-pressed="true"] { border-color: var(--lxpack-red); }
+
+  .lxpack__title { margin: 0; font-size: clamp(3.4rem, 4.2vw, 6rem); line-height: 1; letter-spacing: -.035em; }
+  .lxpack__lede { margin: 14px 0 0; max-width: 48ch; font-size: 1.7rem; line-height: 1.5; }
+  .lxpack__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 22px 0 26px; }
+  .lxpack__now { color: var(--lxpack-red); font-size: clamp(3.2rem, 3.4vw, 4.4rem); font-weight: 700; letter-spacing: -.02em; }
+  .lxpack__was { font-size: 1.9rem; opacity: .7; }
+  .lxpack__save { padding: 6px 12px; border-radius: 999px; color: var(--lxpack-ivory); background: var(--lxpack-red); font-size: 1.4rem; font-weight: 600; }
+
+  .lxpack__form { display: grid; gap: 12px; }
+  .lxpack__unit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 14px; align-items: end; margin: 0; padding: 16px; border: 0; border-radius: 10px; background: var(--lxpack-blush); }
+  .lxpack__legend { float: left; grid-column: 1 / -1; width: 100%; padding: 0; margin-bottom: 2px; font-size: 1.5rem; font-weight: 700; color: var(--lxpack-red); }
+  .lxpack__colors { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lxpack__swatch-input { position: absolute; opacity: 0; pointer-events: none; }
+  .lxpack__swatch { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid rgba(43, 29, 31, .25); border-radius: 999px; background: #fff; font-size: 1.4rem; cursor: pointer; transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out; }
+  .lxpack__swatch-input:checked + .lxpack__swatch { color: var(--lxpack-ivory); background: var(--lxpack-red); border-color: var(--lxpack-red); }
+  .lxpack__swatch-input:focus-visible + .lxpack__swatch { outline: 2px solid var(--lxpack-red); outline-offset: 2px; }
+  .lxpack__size-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .lxpack__size { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid rgba(43, 29, 31, .25); border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 1.5rem; }
+  .lxpack__unit[data-invalid] { box-shadow: inset 0 0 0 2px var(--lxpack-red); }
+  .lxpack__copy { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--lxpack-red); font: inherit; font-size: 1.4rem; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .lxpack__error { margin: 0; color: var(--lxpack-red); font-weight: 600; }
+  .lxpack__add { min-height: 56px; border: 0; border-radius: 12px; color: var(--lxpack-ivory); background: var(--lxpack-red); font: inherit; font-size: 1.7rem; font-weight: 700; cursor: pointer; transition: filter 150ms ease-out, transform 150ms ease-out; }
+  .lxpack__add:hover { filter: brightness(.88); }
+  .lxpack__add:active { transform: scale(.98); }
+  .lxpack__add[disabled] { cursor: not-allowed; opacity: .55; }
+  .lxpack__promises { display: grid; gap: 6px; margin: 20px 0 0; padding: 0; list-style: none; font-size: 1.4rem; }
+  .lxpack__promises li::before { content: "✓ "; color: var(--lxpack-red); font-weight: 700; }
+
+  .lxpack__h2 { margin: 0 0 22px; font-size: clamp(2.8rem, 3.2vw, 4.6rem); line-height: 1.05; letter-spacing: -.03em; }
+  .lxpack__why { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(24px, 5vw, 80px); align-items: center; width: min(100% - 32px, 1320px); margin: 0 auto; padding-bottom: clamp(56px, 8vw, 140px); }
+  .lxpack__why-media { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 10px; background: var(--lxpack-blush); }
+  .lxpack__benefits { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; counter-reset: none; }
+  .lxpack__benefits li { padding: 16px 0; font-size: clamp(1.7rem, 1.5vw, 2.1rem); line-height: 1.35; }
+  .lxpack__benefits li + li { border-top: 1px solid rgba(43, 29, 31, .12); }
+  .lxpack__more { display: inline-flex; min-height: 44px; align-items: center; color: var(--lxpack-red); font-weight: 600; text-underline-offset: 4px; }
+
+  .lxpack__palette { padding: clamp(56px, 7vw, 120px) 0; background: var(--lxpack-red); }
+  .lxpack__palette .lxpack__h2 { width: min(100% - 32px, 1320px); margin-inline: auto; color: var(--lxpack-ivory); }
+  .lxpack__palette-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: min(100% - 32px, 1320px); margin: 0 auto; padding: 0; list-style: none; }
+  .lxpack__tone-media { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 10px; background: rgba(255, 255, 255, .12); }
+  .lxpack__tone-name { margin: 12px 0 0; color: var(--lxpack-ivory); font-size: 1.8rem; font-weight: 600; }
+
+  .lxpack__sizes { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 80px); width: min(100% - 32px, 1320px); margin: 0 auto; padding: clamp(56px, 8vw, 140px) 0; }
+  .lxpack__note { margin: 0 0 8px; max-width: 42ch; font-size: 1.6rem; line-height: 1.5; }
+  .lxpack__size-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .lxpack__size-list li { display: grid; gap: 2px; padding: 16px; border-radius: 10px; background: var(--lxpack-blush); }
+  .lxpack__size-list strong { color: var(--lxpack-red); font-size: 2.4rem; }
+  .lxpack__size-list span { font-size: 1.4rem; }
+
+  .lxpack__close { display: grid; justify-items: center; gap: 14px; padding: clamp(56px, 7vw, 110px) 16px; text-align: center; color: var(--lxpack-ivory); background: var(--lxpack-red); }
+  .lxpack__close .lxpack__close-title { margin: 0; color: inherit; font-size: clamp(3rem, 4vw, 5.6rem); letter-spacing: -.03em; }
+  .lxpack__close-price { margin: 0; font-size: 2.4rem; font-weight: 700; }
+  .lxpack__close-price s { margin-left: 8px; font-size: 1.7rem; font-weight: 400; opacity: .75; }
+  .lxpack__close-cta, .lxpack__bar-cta { display: inline-flex; min-height: 50px; align-items: center; padding: 0 28px; border-radius: 12px; color: var(--lxpack-red); background: var(--lxpack-ivory); font-weight: 700; text-decoration: none; transition: transform 150ms ease-out; }
+  .lxpack__close-cta:active, .lxpack__bar-cta:active { transform: scale(.98); }
+
+  .lxpack__bar { position: fixed; z-index: 40; inset: auto 0 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); color: var(--lxpack-ivory); background: var(--lxpack-red); transform: translateY(0); transition: transform 250ms cubic-bezier(.22, 1, .36, 1); }
+  .lxpack__bar[hidden] { display: flex; transform: translateY(110%); visibility: hidden; transition: transform 250ms cubic-bezier(.22, 1, .36, 1), visibility 0s 250ms; }
+  .lxpack__bar-price { font-size: 1.8rem; font-weight: 700; }
+  .lxpack__bar-price s { font-size: 1.3rem; font-weight: 400; opacity: .75; }
+
+  @media (min-width: 990px) { .lxpack__bar { display: none !important; } }
+  @media (max-width: 989px) {
+    .lxpack__buy, .lxpack__why, .lxpack__sizes { grid-template-columns: 1fr; }
+    .lxpack__gallery { position: static; }
+    /* Keep title and price on the first phone screen; contain keeps the ad's lettering whole. */
+    .lxpack__stage { aspect-ratio: auto; height: min(110vw, 48svh); }
+    .lxpack__thumb { width: 52px; }
+    .lxpack__stage img { object-fit: contain; }
+  }
+  @media (max-width: 479px) {
+    .lxpack__unit { grid-template-columns: 1fr; }
+    .lxpack__palette-list { gap: 8px; }
+    .lxpack__tone-name { font-size: 1.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lxpack *, .lxpack__bar { transition: none !important; }
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById('lxpack-{{ section.id }}');
+    if (!root) return;
+    const form = root.querySelector('form');
+    const units = [...root.querySelectorAll('[data-unit]')];
+    const variants = JSON.parse(root.querySelector('[data-variants]').textContent);
+    const colorAt = {{ color_index | json }};
+    const sizeAt = {{ size_index | json }};
+    const error = root.querySelector('[data-error]');
+
+    const pick = (unit) => ({
+      color: unit.querySelector('[data-color]:checked')?.value,
+      size: unit.querySelector('[data-size]')?.value,
+    });
+
+    // Sizes sold out in the chosen colour are disabled, not hidden, so the list never jumps.
+    function sync(unit) {
+      const { color, size } = pick(unit);
+      const select = unit.querySelector('[data-size]');
+      if (select && color != null && colorAt != null) {
+        [...select.options].forEach((opt) => {
+          if (!opt.value) return;
+          const v = variants.find((x) => x.o[colorAt] === color && x.o[sizeAt] === opt.value);
+          opt.disabled = !v || !v.a;
+        });
+        if (select.selectedOptions[0]?.disabled) select.value = '';
+      }
+      const now = pick(unit);
+      unit.querySelector('[data-unit-value]').value = [now.color, now.size].filter(Boolean).join(' / ');
+      if (now.size && (now.color || colorAt == null)) unit.removeAttribute('data-invalid');
+    }
+
+    units.forEach((unit) => {
+      unit.addEventListener('change', () => sync(unit));
+      sync(unit);
+    });
+
+    root.querySelector('[data-copy]')?.addEventListener('click', () => {
+      const first = pick(units[0]);
+      units.slice(1).forEach((unit) => {
+        const swatch = [...unit.querySelectorAll('[data-color]')].find((r) => r.value === first.color);
+        if (swatch) swatch.checked = true;
+        sync(unit);
+        const select = unit.querySelector('[data-size]');
+        if (select && first.size) { select.value = first.size; if (select.selectedOptions[0]?.disabled) select.value = ''; }
+        sync(unit);
+      });
+    });
+
+    form.addEventListener('submit', (event) => {
+      const missing = units.filter((unit) => {
+        const { color, size } = pick(unit);
+        const bad = !size || (colorAt != null && !color);
+        unit.toggleAttribute('data-invalid', bad);
+        return bad;
+      });
+      error.hidden = missing.length === 0;
+      if (missing.length) {
+        event.preventDefault();
+        missing[0].querySelector('[data-color], [data-size]')?.focus();
+      }
+    });
+    // The browser's own check would stop the submit before ours can explain it.
+    form.noValidate = true;
+
+    const stage = root.querySelector('[data-lxpack-stage]');
+    root.querySelectorAll('.lxpack__thumb').forEach((thumb) => {
+      thumb.addEventListener('click', () => {
+        if (!stage) return;
+        stage.removeAttribute('srcset');
+        stage.src = thumb.dataset.src;
+        stage.alt = thumb.dataset.alt;
+        root.querySelectorAll('.lxpack__thumb').forEach((t) => t.setAttribute('aria-pressed', String(t === thumb)));
+      });
+    });
+
+    const bar = root.querySelector('[data-bar]');
+    const buy = root.querySelector('.lxpack__panel');
+    const close = root.querySelector('.lxpack__close');
+    if (bar && buy && 'IntersectionObserver' in window) {
+      const seen = new Map();
+      new IntersectionObserver((entries) => {
+        entries.forEach((e) => seen.set(e.target, e.isIntersecting));
+        bar.hidden = [...seen.values()].some(Boolean) || !seen.size;
+      }).observe(buy);
+      new IntersectionObserver((entries) => {
+        entries.forEach((e) => seen.set(e.target, e.isIntersecting));
+        bar.hidden = [...seen.values()].some(Boolean);
+      }).observe(close);
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Luxo — Landing de pack",
+  "tag": "div",
+  "settings": [
+    { "type": "product", "id": "base_product", "label": "Producto incluido en el pack" },
+    { "type": "range", "id": "units", "label": "Unidades del pack", "min": 2, "max": 6, "step": 1, "default": 3 },
+    { "type": "text", "id": "unit_label", "label": "Nombre de cada unidad", "default": "Faja" },
+    { "type": "textarea", "id": "lede", "label": "Texto bajo el título", "default": "Short con levantamiento de glúteos y control de abdomen bajo. Elige el color y la talla de cada una." },
+    { "type": "text", "id": "before_label", "label": "Texto accesible del precio anterior", "default": "Antes" },
+    { "type": "text", "id": "save_label", "label": "Etiqueta de ahorro", "default": "Ahorras" },
+    { "type": "text", "id": "size_placeholder", "label": "Texto del selector de talla", "default": "Elige talla" },
+    { "type": "text", "id": "copy_label", "label": "Botón para repetir la primera", "default": "Usar la misma elección en las tres" },
+    { "type": "text", "id": "error_label", "label": "Aviso de selección incompleta", "default": "Elige color y talla en cada faja para agregar el pack." },
+    { "type": "text", "id": "add_label", "label": "Botón de compra", "default": "Agregar el pack" },
+    { "type": "textarea", "id": "promises", "label": "Garantías (una por línea)", "default": "Envíos a todo EE. UU.\nCambios fáciles\nPago protegido" },
+    { "type": "text", "id": "why_heading", "label": "Título de beneficios", "default": "Por qué Coqueta" },
+    { "type": "textarea", "id": "benefits", "label": "Beneficios (uno por línea)", "default": "Moldea el abdomen bajo y levanta los glúteos.\nEncaje con silicona que se ajusta y no se desliza.\n6 varillas que evitan que la prenda se enrolle.\nInvisible bajo vestidos cortos y ropa ajustada.\nCómoda para usar todos los días." },
+    { "type": "text", "id": "details_label", "label": "Enlace a la ficha", "default": "Ver la ficha de" },
+    { "type": "text", "id": "colors_heading", "label": "Título de colores", "default": "Tres colores para combinar" },
+    { "type": "textarea", "id": "color_photos", "label": "Fotos por color", "info": "Una línea por color: Color:posición de la foto en el producto incluido (1 es la primera). Solo se usa si la variante no tiene foto propia.", "default": "Negro:2\nBeige:1\nCocoa:7" },
+    { "type": "text", "id": "sizes_heading", "label": "Título de tallas", "default": "Tu talla" },
+    { "type": "textarea", "id": "sizes_note", "label": "Nota de tallas", "default": "El número junto a cada talla es tu talla de pantalón. Si estás entre dos, escríbenos y te ayudamos a elegir." },
+    { "type": "url", "id": "advice_link", "label": "Enlace de asesoría" },
+    { "type": "text", "id": "advice_label", "label": "Texto del enlace de asesoría", "default": "Pedir asesoría de talla" },
+    { "type": "text", "id": "close_heading", "label": "Título final", "default": "Tres Coqueta, un solo precio" },
+    { "type": "text", "id": "close_cta", "label": "Botón final", "default": "Elegir mis tres" }
+  ]
+}
+{% endschema %}
