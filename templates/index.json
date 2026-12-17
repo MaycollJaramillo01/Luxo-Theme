@@ -12,8 +12,8 @@
     "luxo_hero": {
       "type": "luxo-commerce-hero",
       "settings": {
-        "desktop_image": "shopify://shop_images/IMG_1189_1.png",
-        "mobile_image": "shopify://shop_images/IMG_1190_1.png",
+        "desktop_image": "shopify://shop_images/IMG_1905.png",
+        "mobile_image": "shopify://shop_images/IMG_1926.png",
         "image_position": "center top",
         "desktop_height": 660,
         "mobile_height": 500,
