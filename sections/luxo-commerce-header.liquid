@@ -75,7 +75,14 @@
       text-transform: uppercase;
     }
 
-    .luxo-mobile-menu[open] > summary { color: var(--luxo-white); }
+    /* The promo strip and shipping bar push the header down, but the panel starts at the top:
+       pin the close button to the panel's top row so it no longer sits on the first link. */
+    .luxo-mobile-menu[open] > summary {
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top));
+      left: 14px;
+      color: var(--luxo-white);
+    }
 
     .luxo-mobile-nav { display: grid; }
 

@@ -78,49 +78,6 @@
             "link": "shopify://collections/fajas-strapless"
           }
         },
-        "clothing": {
-          "type": "nav_item",
-          "settings": {
-            "label": "ROPA",
-            "link": "/collections",
-            "featured": false
-          }
-        },
-        "ropa_1": {
-          "type": "nav_sublink",
-          "settings": {
-            "label": "Blusas",
-            "link": "shopify://collections/blusas"
-          }
-        },
-        "ropa_2": {
-          "type": "nav_sublink",
-          "settings": {
-            "label": "Faldas",
-            "link": "shopify://collections/faldas"
-          }
-        },
-        "ropa_3": {
-          "type": "nav_sublink",
-          "settings": {
-            "label": "Tops",
-            "link": "shopify://collections/top"
-          }
-        },
-        "ropa_4": {
-          "type": "nav_sublink",
-          "settings": {
-            "label": "Vestidos",
-            "link": "shopify://collections/vestidos"
-          }
-        },
-        "ropa_5": {
-          "type": "nav_sublink",
-          "settings": {
-            "label": "Sets",
-            "link": "shopify://collections/sets"
-          }
-        },
         "wellness": {
           "type": "nav_item",
           "settings": {
@@ -157,14 +114,6 @@
             "link": "shopify://collections/productos-de-belleza-y-cuidado-personal"
           }
         },
-        "offers": {
-          "type": "nav_item",
-          "settings": {
-            "label": "OFERTAS",
-            "link": "shopify://collections/promos",
-            "featured": false
-          }
-        },
         "best": {
           "type": "nav_item",
           "settings": {
@@ -172,11 +121,35 @@
             "link": "shopify://collections/top-picks",
             "featured": false
           }
+        },
+        "pack": {
+          "type": "nav_item",
+          "settings": {
+            "label": "PACK 3 FAJAS",
+            "link": "shopify://products/3-fajas-coqueta",
+            "featured": false
+          }
+        },
+        "giftcard": {
+          "type": "nav_item",
+          "settings": {
+            "label": "TARJETA REGALO",
+            "link": "shopify://products/gift-card",
+            "featured": false
+          }
+        },
+        "faja_pack": {
+          "type": "nav_sublink",
+          "settings": {
+            "label": "Pack 3 Fajas Coqueta",
+            "link": "shopify://products/3-fajas-coqueta"
+          }
         }
       },
       "block_order": [
         "shapewear",
         "faja_1",
+        "faja_pack",
         "faja_2",
         "faja_3",
         "faja_4",
@@ -184,19 +157,14 @@
         "faja_6",
         "faja_7",
         "faja_8",
-        "clothing",
-        "ropa_1",
-        "ropa_2",
-        "ropa_3",
-        "ropa_4",
-        "ropa_5",
         "wellness",
         "bien_1",
         "bien_2",
         "bien_3",
         "bien_4",
-        "offers",
-        "best"
+        "best",
+        "pack",
+        "giftcard"
       ],
       "settings": {
         "show_announcement": true,
