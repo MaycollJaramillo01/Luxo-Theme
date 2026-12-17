@@ -356,6 +356,9 @@
       {%- render 'cart-drawer' -%}
     {%- endif -%}
 
+    {%- if settings.luxo_promo_enabled -%}
+      {% render 'luxo-promo' %}
+    {%- endif -%}
     {% sections 'header-group' %}
     {% if settings.luxo_snow %}
       {% render 'luxo-snow' %}

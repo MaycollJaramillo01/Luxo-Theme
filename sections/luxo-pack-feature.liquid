@@ -1,0 +1,88 @@
+{%- comment -%}
+  Home feature for a pack product. Renders nothing while the product is unpublished
+  or sold out, so a scheduled pack appears on its own when Shopify publishes it.
+{%- endcomment -%}
+{%- assign pack = section.settings.product -%}
+{%- if pack != blank and pack.available -%}
+  {%- liquid
+    assign base = section.settings.base_product
+    assign reference = 0
+    if base != blank
+      assign reference = base.price | times: section.settings.units
+    endif
+    assign compare = pack.compare_at_price | default: reference
+    assign red = settings.luxo_campaign_color | default: '#6a1228'
+  -%}
+  <section class="lxpf" style="--lxpf-red: {{ red }};" aria-labelledby="lxpf-title-{{ section.id }}">
+    <a class="lxpf__media" href="{{ pack.url }}" tabindex="-1" aria-hidden="true">
+      {%- if pack.featured_image -%}
+        {{ pack.featured_image | image_url: width: 1200 | image_tag: widths: '480, 720, 960, 1200', sizes: '(max-width: 749px) 100vw, 46vw', loading: 'lazy', alt: '' }}
+      {%- endif -%}
+    </a>
+    <div class="lxpf__copy">
+      <h2 class="lxpf__title" id="lxpf-title-{{ section.id }}">{{ section.settings.heading | default: pack.title | escape }}</h2>
+      <p class="lxpf__text">{{ section.settings.text | escape }}</p>
+      <p class="lxpf__price">
+        <span class="lxpf__now">{{ pack.price | money }}</span>
+        {%- if compare > pack.price -%}
+          <s class="lxpf__was">{{ compare | money }}</s>
+          <span class="lxpf__save">{{ section.settings.save_label | escape }} {{ compare | minus: pack.price | money }}</span>
+        {%- endif -%}
+      </p>
+      {%- if base != blank -%}
+        {%- for option in base.options_with_values -%}
+          {%- assign option_name = option.name | downcase -%}
+          {%- if option_name contains 'color' -%}
+            <ul class="lxpf__tones" role="list" aria-label="{{ option.name | escape }}">
+              {%- for value in option.values -%}<li>{{ value }}</li>{%- endfor -%}
+            </ul>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+      <a class="lxpf__cta" href="{{ pack.url }}">{{ section.settings.cta | escape }}</a>
+    </div>
+  </section>
+
+  <style>
+    .lxpf { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(24px, 5vw, 88px); align-items: center; width: min(100% - 32px, 1320px); margin: 0 auto; padding: clamp(48px, 7vw, 120px) 0; }
+    .lxpf__media { display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 10px; background: #f4eae5; }
+    .lxpf__media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 600ms cubic-bezier(.22, 1, .36, 1); }
+    .lxpf__media:hover img { transform: scale(1.03); }
+    .lxpf__copy { display: grid; justify-items: start; gap: 18px; }
+    .lxpf .lxpf__title { margin: 0; color: var(--lxpf-red); font-size: clamp(4rem, 6vw, 8.8rem); line-height: .95; letter-spacing: -.045em; text-transform: none; }
+    .lxpf__text { margin: 0; max-width: 40ch; font-size: clamp(1.7rem, 1.5vw, 2rem); line-height: 1.45; }
+    .lxpf__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 4px 0 0; }
+    .lxpf__now { color: var(--lxpf-red); font-size: clamp(3.4rem, 3.6vw, 5rem); font-weight: 700; letter-spacing: -.02em; }
+    .lxpf__was { font-size: 2rem; opacity: .7; }
+    .lxpf__save { padding: 6px 12px; border-radius: 999px; color: #fbf7f3; background: var(--lxpf-red); font-size: 1.4rem; font-weight: 600; }
+    .lxpf__tones { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .lxpf__tones li { padding: 8px 14px; border-radius: 999px; background: #f4eae5; font-size: 1.4rem; }
+    .lxpf__cta { display: inline-flex; min-height: 54px; align-items: center; padding: 0 34px; border-radius: 12px; color: #fbf7f3; background: var(--lxpf-red); font-size: 1.6rem; font-weight: 700; text-decoration: none; transition: filter 150ms ease-out, transform 150ms ease-out; }
+    .lxpf__cta:hover { filter: brightness(.88); }
+    .lxpf__cta:active { transform: scale(.98); }
+    .lxpf__cta:focus-visible { outline: 2px solid var(--lxpf-red); outline-offset: 3px; }
+    @media (max-width: 749px) {
+      .lxpf { grid-template-columns: 1fr; padding-top: 32px; }
+      .lxpf__copy { justify-items: stretch; }
+      .lxpf__cta { justify-content: center; }
+    }
+    @media (prefers-reduced-motion: reduce) { .lxpf * { transition: none !important; } }
+  </style>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Luxo — Pack destacado",
+  "tag": "div",
+  "settings": [
+    { "type": "product", "id": "product", "label": "Pack", "info": "La sección no se muestra mientras el producto no esté publicado o esté agotado." },
+    { "type": "product", "id": "base_product", "label": "Producto incluido", "info": "Para el precio de referencia y los colores." },
+    { "type": "range", "id": "units", "label": "Unidades", "min": 2, "max": 6, "step": 1, "default": 3 },
+    { "type": "text", "id": "heading", "label": "Título", "info": "Vacío usa el nombre del producto." },
+    { "type": "textarea", "id": "text", "label": "Texto", "default": "Tres shorts Coqueta con levantamiento de glúteos y control de abdomen bajo. Eliges color y talla de cada una." },
+    { "type": "text", "id": "save_label", "label": "Etiqueta de ahorro", "default": "Ahorras" },
+    { "type": "text", "id": "cta", "label": "Botón", "default": "Elegir mis tres" }
+  ],
+  "presets": [{ "name": "Luxo — Pack destacado" }]
+}
+{% endschema %}

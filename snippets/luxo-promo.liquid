@@ -1,0 +1,44 @@
+{%- comment -%}
+  Scheduled store-wide promotion: strip, popup and card badges (snippets/luxo-promo-badge).
+  Everything renders hidden; the inline script turns it on between the start and end
+  times, so cached pages switch at the right moment. Add ?promo-preview to any URL to
+  see it before it starts.
+{%- endcomment -%}
+<script>
+  (() => {
+    const start = Date.parse({{ settings.luxo_promo_start | json }});
+    const end = Date.parse({{ settings.luxo_promo_end | json }});
+    const now = Date.now();
+    const preview = /[?&]promo-preview\b/.test(location.search);
+    if (preview || (now >= start && now <= end)) {
+      document.documentElement.classList.add('luxo-promo-on');
+      if (preview) document.documentElement.dataset.promoPreview = '';
+    }
+  })();
+</script>
+{{ 'luxo-promo.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'luxo-promo.js' | asset_url }}" defer></script>
+
+{%- assign promo_url = settings.luxo_promo_link | default: routes.all_products_collection_url -%}
+<a class="luxo-promo-strip" href="{{ promo_url }}">
+  <span class="luxo-promo-strip__track">
+    {%- for i in (1..8) -%}
+      <span class="luxo-promo-strip__item"{% unless forloop.first %} aria-hidden="true"{% endunless %}>{{ settings.luxo_promo_strip | escape }}</span>
+    {%- endfor -%}
+  </span>
+</a>
+
+<dialog class="luxo-promo-dialog" id="LuxoPromoDialog" aria-labelledby="LuxoPromoTitle">
+  <form method="dialog" class="luxo-promo-dialog__close-form">
+    <button class="luxo-promo-dialog__close" aria-label="{{ 'accessibility.close' | t }}">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </form>
+  <p class="luxo-promo-dialog__big" aria-hidden="true">{{ settings.luxo_promo_big | escape }}</p>
+  <h2 class="luxo-promo-dialog__title" id="LuxoPromoTitle">{{ settings.luxo_promo_title | escape }}</h2>
+  <p class="luxo-promo-dialog__text">{{ settings.luxo_promo_text | escape }}</p>
+  <a class="luxo-promo-dialog__cta" href="{{ promo_url }}">{{ settings.luxo_promo_cta | escape }}</a>
+  {%- if settings.luxo_promo_fine != blank -%}
+    <p class="luxo-promo-dialog__fine">{{ settings.luxo_promo_fine | escape }}</p>
+  {%- endif -%}
+</dialog>

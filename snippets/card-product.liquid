@@ -73,6 +73,7 @@
       >
         {%- if card_product.featured_media -%}
           <div class="card__media{% if image_shape and image_shape != 'default' %} shape--{{ image_shape }} color-{{ settings.card_color_scheme }} gradient{% endif %}">
+            {%- render 'luxo-promo-badge', product: card_product -%}
             {%- if card_product.available == false or is_bestseller or discount_percent > 0 -%}
               <div class="luxo-card__badges">
                 {%- if card_product.available == false -%}

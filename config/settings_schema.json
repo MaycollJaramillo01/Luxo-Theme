@@ -23,6 +23,24 @@
     ]
   },
   {
+    "name": "Promoción programada",
+    "settings": [
+      {"type": "paragraph", "content": "Franja, ventana emergente y etiqueta en tarjetas. Se muestran solo entre el inicio y el fin. Para verlas antes añade ?promo-preview a cualquier dirección de la tienda. El descuento en sí se crea en Shopify → Descuentos."},
+      {"type": "checkbox", "id": "luxo_promo_enabled", "label": "Activar promoción programada", "default": true},
+      {"type": "text", "id": "luxo_promo_start", "label": "Inicio", "info": "Fecha y hora con zona horaria, p. ej. 2026-12-17T00:00:00-06:00 (hora de Houston en invierno).", "default": "2026-12-17T00:00:00-06:00"},
+      {"type": "text", "id": "luxo_promo_end", "label": "Fin", "default": "2027-01-02T23:59:59-06:00"},
+      {"type": "text", "id": "luxo_promo_strip", "label": "Texto de la franja", "default": "30% de descuento en toda la tienda · Se aplica al pagar · Hasta el 2 de enero"},
+      {"type": "text", "id": "luxo_promo_badge", "label": "Etiqueta en tarjetas", "default": "-30%"},
+      {"type": "text", "id": "luxo_promo_exclude", "label": "Productos sin etiqueta (handles separados por comas)", "info": "Las tarjetas de regalo se excluyen solas.", "default": "3-fajas-coqueta"},
+      {"type": "text", "id": "luxo_promo_big", "label": "Cifra grande de la ventana", "default": "30%"},
+      {"type": "text", "id": "luxo_promo_title", "label": "Título de la ventana", "default": "de descuento en toda la tienda"},
+      {"type": "textarea", "id": "luxo_promo_text", "label": "Texto de la ventana", "default": "Del 17 de diciembre al 2 de enero. Se aplica solo al pagar, sin código."},
+      {"type": "text", "id": "luxo_promo_cta", "label": "Botón de la ventana", "default": "Comprar con 30%"},
+      {"type": "url", "id": "luxo_promo_link", "label": "Enlace de la franja y del botón"},
+      {"type": "text", "id": "luxo_promo_fine", "label": "Letra pequeña", "default": "No incluye el pack 3 Fajas Coqueta ni tarjetas de regalo."}
+    ]
+  },
+  {
     "name": "t:settings_schema.logo.name",
     "settings": [
       {

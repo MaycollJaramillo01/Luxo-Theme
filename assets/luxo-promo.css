@@ -1,0 +1,143 @@
+/* Scheduled promotion. Hidden until html.luxo-promo-on (set by snippets/luxo-promo.liquid). */
+:root {
+  --luxo-promo-gold: #ecc978;
+  --luxo-promo-red: var(--luxo-seasonal-red, #6a1228);
+  --luxo-promo-deep: var(--luxo-seasonal-red-deep, #530d20);
+  --luxo-promo-ivory: #fbf7f3;
+}
+
+.luxo-promo-strip,
+.luxo-promo-badge { display: none; }
+
+.luxo-promo-on .luxo-promo-strip {
+  display: block;
+  overflow: hidden;
+  color: var(--luxo-promo-deep);
+  background: var(--luxo-promo-gold);
+  text-decoration: none;
+}
+
+.luxo-promo-strip__track {
+  display: flex;
+  width: max-content;
+  animation: luxo-promo-marquee 38s linear infinite;
+}
+
+.luxo-promo-strip:hover .luxo-promo-strip__track,
+.luxo-promo-strip:focus-visible .luxo-promo-strip__track { animation-play-state: paused; }
+.luxo-promo-strip:focus-visible { outline: 2px solid var(--luxo-promo-deep); outline-offset: -4px; }
+
+.luxo-promo-strip__item {
+  flex: none;
+  padding: 9px 28px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.luxo-promo-strip__item::after { content: "✦"; margin-left: 56px; font-weight: 400; }
+
+@keyframes luxo-promo-marquee { to { transform: translateX(-50%); } }
+
+.luxo-promo-on .luxo-promo-badge {
+  position: absolute;
+  z-index: 3;
+  bottom: 10px;
+  left: 10px;
+  display: inline-flex;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: var(--luxo-promo-deep);
+  background: var(--luxo-promo-gold);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  pointer-events: none;
+}
+
+.luxo-promo-dialog {
+  width: min(100% - 32px, 460px);
+  padding: 44px 32px 32px;
+  border: 0;
+  border-radius: 16px;
+  color: var(--luxo-promo-ivory);
+  background: var(--luxo-promo-red);
+  text-align: center;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 30%);
+}
+
+.luxo-promo-dialog::backdrop { background: rgb(23 21 19 / 55%); }
+
+.luxo-promo-dialog[open] { animation: luxo-promo-in 250ms cubic-bezier(.22, 1, .36, 1); }
+.luxo-promo-dialog[open]::backdrop { animation: luxo-promo-fade 250ms ease-out; }
+@keyframes luxo-promo-in { from { opacity: 0; transform: scale(.96); } }
+@keyframes luxo-promo-fade { from { opacity: 0; } }
+
+.luxo-promo-dialog__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.luxo-promo-dialog__close:hover { background: rgb(255 255 255 / 12%); }
+.luxo-promo-dialog__close:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+
+.luxo-promo-dialog__big {
+  margin: 0;
+  color: var(--luxo-promo-gold);
+  font-size: clamp(7.2rem, 22vw, 10.4rem);
+  font-weight: 800;
+  line-height: .9;
+  letter-spacing: -.05em;
+}
+
+.luxo-promo-dialog .luxo-promo-dialog__title {
+  margin: 10px 0 0;
+  color: inherit;
+  font-size: clamp(2.2rem, 6vw, 2.8rem);
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  text-transform: none;
+}
+
+.luxo-promo-dialog__text { margin: 14px auto 0; max-width: 32ch; font-size: 1.6rem; line-height: 1.45; }
+
+.luxo-promo-dialog__cta {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 24px;
+  padding: 0 30px;
+  border-radius: 12px;
+  color: var(--luxo-promo-deep);
+  background: var(--luxo-promo-gold);
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: filter 150ms ease-out, transform 150ms ease-out;
+}
+
+.luxo-promo-dialog__cta:hover { filter: brightness(1.06); }
+.luxo-promo-dialog__cta:active { transform: scale(.98); }
+.luxo-promo-dialog__cta:focus-visible { outline: 2px solid var(--luxo-promo-ivory); outline-offset: 3px; }
+
+.luxo-promo-dialog__fine { margin: 18px 0 0; font-size: 1.25rem; line-height: 1.4; opacity: .85; }
+
+@media (prefers-reduced-motion: reduce) {
+  .luxo-promo-strip__track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
+  .luxo-promo-strip__item[aria-hidden] { display: none; }
+  .luxo-promo-dialog[open], .luxo-promo-dialog[open]::backdrop { animation: none; }
+}

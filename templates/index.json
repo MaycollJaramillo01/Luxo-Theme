@@ -302,10 +302,19 @@
         "darling",
         "houstoncomfort"
       ]
+    },
+    "luxo_pack": {
+      "type": "luxo-pack-feature",
+      "settings": {
+        "product": "3-fajas-coqueta",
+        "base_product": "faja-con-control-abdominal",
+        "units": 3
+      }
     }
   },
   "order": [
     "luxo_hero",
+    "luxo_pack",
     "luxo_categories",
     "luxo_products",
     "luxo_featured",
