@@ -1,0 +1,24 @@
+{%- comment -%}
+  Promotion price: the current price struck through next to the price after the
+  automatic discount, shown only while html.luxo-promo-on (CSS hides the regular price
+  that follows it). Rounds like Shopify: the discount is rounded to the cent, then
+  subtracted. The discount itself lives in Shopify → Descuentos; this only displays it.
+  Accepts: product, amount (cents), from (boolean, "Desde" price for ranges).
+{%- endcomment -%}
+{%- capture promo_skip -%}{% render 'luxo-promo-excluded', product: product %}{%- endcapture -%}
+{%- if promo_skip == blank and amount != blank and amount > 0 -%}
+  {%- liquid
+    assign percent = settings.luxo_promo_percent | default: 30
+    assign off = amount | times: percent | divided_by: 100.0 | round
+    assign final = amount | minus: off
+    assign final_money = final | money
+  -%}
+  <span class="luxo-promo-price">
+    <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+    <s class="luxo-promo-price__was">{{ amount | money }}</s>
+    <span class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</span>
+    <span class="luxo-promo-price__now">
+      {%- if from -%}{{ 'luxo.card.from_price' | t: price: final_money }}{%- else -%}{{ final_money }}{%- endif -%}
+    </span>
+  </span>
+{%- endif -%}

@@ -1,0 +1,20 @@
+{%- comment -%}
+  Prints "x" when the scheduled promotion does not apply to this product (promo off,
+  gift card, or a handle listed in settings.luxo_promo_exclude). Use with capture.
+{%- endcomment -%}
+{%- liquid
+  assign skip = false
+  if settings.luxo_promo_enabled == false or product == blank or product.gift_card?
+    assign skip = true
+  endif
+  assign excluded = settings.luxo_promo_exclude | split: ','
+  for handle in excluded
+    assign handle = handle | strip
+    if handle == product.handle
+      assign skip = true
+    endif
+  endfor
+  if skip
+    echo 'x'
+  endif
+-%}

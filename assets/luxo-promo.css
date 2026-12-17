@@ -141,3 +141,17 @@
   .luxo-promo-strip__item[aria-hidden] { display: none; }
   .luxo-promo-dialog[open], .luxo-promo-dialog[open]::backdrop { animation: none; }
 }
+
+/* Promotion price: current price struck through, discounted price beside it. */
+/* Theme price rules (.price span) would show it otherwise. */
+html:not(.luxo-promo-on) .luxo-promo-price { display: none !important; }
+.luxo-promo-on .luxo-promo-price {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.luxo-promo-on .luxo-promo-price ~ .price__container,
+.luxo-promo-on .luxo-card__price > .luxo-promo-price ~ * { display: none; }
+.luxo-promo-price__was { opacity: .65; font-weight: 400; }
+.luxo-promo-price__now { color: var(--luxo-promo-red); font-weight: 700; }

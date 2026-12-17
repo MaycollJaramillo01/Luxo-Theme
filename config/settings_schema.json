@@ -31,13 +31,14 @@
       {"type": "text", "id": "luxo_promo_end", "label": "Fin", "default": "2027-01-02T23:59:59-06:00"},
       {"type": "text", "id": "luxo_promo_strip", "label": "Texto de la franja", "default": "30% de descuento en toda la tienda · Se aplica al pagar · Hasta el 2 de enero"},
       {"type": "text", "id": "luxo_promo_badge", "label": "Etiqueta en tarjetas", "default": "-30%"},
+      {"type": "number", "id": "luxo_promo_percent", "label": "Porcentaje del descuento", "info": "Para mostrar el precio original tachado junto al precio con descuento. Debe coincidir con el descuento creado en Shopify.", "default": 30},
       {"type": "text", "id": "luxo_promo_exclude", "label": "Productos sin etiqueta (handles separados por comas)", "info": "Las tarjetas de regalo se excluyen solas.", "default": "3-fajas-coqueta"},
       {"type": "text", "id": "luxo_promo_big", "label": "Cifra grande de la ventana", "default": "30%"},
       {"type": "text", "id": "luxo_promo_title", "label": "Título de la ventana", "default": "de descuento en toda la tienda"},
       {"type": "textarea", "id": "luxo_promo_text", "label": "Texto de la ventana", "default": "Del 17 de diciembre al 2 de enero. Se aplica solo al pagar, sin código."},
       {"type": "text", "id": "luxo_promo_cta", "label": "Botón de la ventana", "default": "Comprar con 30%"},
       {"type": "url", "id": "luxo_promo_link", "label": "Enlace de la franja y del botón"},
-      {"type": "text", "id": "luxo_promo_fine", "label": "Letra pequeña", "default": "No incluye el pack 3 Fajas Coqueta ni tarjetas de regalo."}
+      {"type": "text", "id": "luxo_promo_fine", "label": "Letra pequeña", "default": "Válido en toda la tienda, excepto el pack 3 Fajas Coqueta, que ya tiene su propio precio especial, y las tarjetas de regalo."}
     ]
   },
   {

@@ -1,14 +1,3 @@
 {%- comment -%} Card badge for the scheduled promotion; shown only while html.luxo-promo-on. {%- endcomment -%}
-{%- if settings.luxo_promo_enabled and product != blank -%}
-  {%- liquid
-    assign skip = product.gift_card?
-    assign excluded = settings.luxo_promo_exclude | split: ','
-    for handle in excluded
-      assign handle = handle | strip
-      if handle == product.handle
-        assign skip = true
-      endif
-    endfor
-  -%}
-  {%- unless skip -%}<span class="luxo-promo-badge">{{ settings.luxo_promo_badge | escape }}</span>{%- endunless -%}
-{%- endif -%}
+{%- capture promo_skip -%}{% render 'luxo-promo-excluded', product: product %}{%- endcapture -%}
+{%- if promo_skip == blank -%}<span class="luxo-promo-badge">{{ settings.luxo_promo_badge | escape }}</span>{%- endif -%}

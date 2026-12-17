@@ -91,6 +91,11 @@
         {%- endif -%}
         <div class="luxo-card__price">
           {%- if card_product.price_varies -%}
+            {%- render 'luxo-promo-price', product: card_product, amount: card_product.price_min, from: true -%}
+          {%- else -%}
+            {%- render 'luxo-promo-price', product: card_product, amount: card_product.price, from: false -%}
+          {%- endif -%}
+          {%- if card_product.price_varies -%}
             <span>{%- assign minimum_price = card_product.price_min | money -%}{{ 'luxo.card.from_price' | t: price: minimum_price }}</span>
           {%- else -%}
             <span>{{ card_product.price | money }}</span>
